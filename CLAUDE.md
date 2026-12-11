@@ -1,0 +1,64 @@
+# ScreenTime — bối cảnh dự án
+
+File này để Claude (và chủ dự án) nắm lại bối cảnh khi quay lại cải tiến app. Cập nhật khi có quyết định mới.
+
+## App là gì
+
+PWA lưu lâu dài lịch sử thời gian dùng từng app trên iPhone và vẽ biểu đồ. iPhone chỉ giữ khoảng 4 tuần Screen Time, app này giữ lại lâu hơn và cho xuất CSV để phân tích bằng Python/Excel.
+
+- Bản đang chạy: https://nathan-h-le.github.io/screentime/ (GitHub Pages, deploy bằng GitHub Actions khi push `main`)
+- Mã nguồn: https://github.com/nathan-h-le/screentime
+- Làm theo kiến trúc và phong cách của repo `point-habit` của cùng chủ dự án.
+
+## Nguồn dữ liệu
+
+App **không tự đo** thời gian. Shortcut trên iPhone dùng action Screen Time có sẵn của Apple (lấy hoạt động app theo ngày, lặp 28 ngày giống cách app finit làm), chuyển thành CSV `date,app,minutes` rồi đưa vào app (chọn file, dán, hoặc mở `#csv=<base64>`).
+
+Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên app/thời lượng dưới dạng chữ không; automation hằng ngày có cần chạm xác nhận không; mở `#csv=` từ Shortcut sẽ vào Safari hay app trên Màn hình chính (trên iOS hai nơi này có kho dữ liệu riêng, nên khi chưa bật Firebase thì dữ liệu có thể vào nhầm kho).
+
+## Công nghệ
+
+- Vite 8 + React 19 + TypeScript 7, CSS thuần (`src/styles.css`), không thư viện UI/router/chart.
+- `vite-plugin-pwa` (autoUpdate). `base` = `/screentime/` cho GitHub Pages; đặt biến `BASE=/` nếu host ở tên miền riêng.
+- Font `@fontsource`: Baloo 2 (tiêu đề, số), Be Vietnam Pro (chữ). Màu oklch pastel, `--hue` cố định 255 (xanh dương).
+- Firebase JS SDK 13 (Auth Email/Password + Firestore), tùy chọn.
+
+## Lưu dữ liệu
+
+- **Trên máy:** IndexedDB `screentime`, store `usage`, keyPath `[date, app]`. Đây là tên của bản v1 (HTML thuần), **đừng đổi** kẻo mất dữ liệu đã nhập. Lưu ý mọi repo GitHub Pages của `nathan-h-le` dùng chung origin `nathan-h-le.github.io`, nên khoá `localStorage` đều có tiền tố `st.`.
+- **Firebase (khi có biến `VITE_FIREBASE_*`):** `users/{uid}/days/{YYYY-MM-DD}` = `{ date, apps: { [tên app]: phút }, updatedAt }`, ghi `merge: true`. Mỗi ngày một document nên nhập 28 ngày chỉ tốn khoảng 28 lượt ghi. Lần đăng nhập đầu, dữ liệu trên máy được đẩy lên (cờ `st.synced.<uid>`). Khi đã đăng nhập, mỗi lần nhập vẫn ghi thêm một bản vào IndexedDB.
+- Chưa có cấu hình hoặc chọn "Dùng trên máy này" thì chạy chế độ lưu trên máy.
+
+## Quy ước tính
+
+- Trung bình/ngày = tổng phút ÷ **số ngày có dữ liệu** trong khoảng (không chia cho ngày trống). Script Python cũng dùng quy ước này.
+- "So với kỳ trước" so trung bình/ngày với khoảng liền trước cùng độ dài.
+- Khoảng 7/14/28 ngày kết thúc ở hôm nay (hoặc ngày dữ liệu mới nhất nếu muộn hơn).
+
+## Cấu trúc mã
+
+| File | Vai trò |
+| --- | --- |
+| `src/lib/csv.ts` | `parseCSV`, `toCSV`, `decodeBase64Payload` |
+| `src/lib/local.ts` | IndexedDB |
+| `src/lib/store.tsx` | Trạng thái app, đăng nhập, đồng bộ Firestore |
+| `src/lib/stats.ts` | `summarize`: tổng theo ngày, top app, trung bình, kỳ trước |
+| `src/lib/sample.ts` | Dữ liệu mẫu (chỉ hiển thị khi chưa có dữ liệu, có banner) |
+| `src/components/Charts.tsx` | `DailyBars`, `TopList`, `TrendLine` (SVG vẽ tay) |
+| `src/screens/` | `Overview` (Tổng quan), `Apps` (Ứng dụng), `Data` (Dữ liệu), `Auth` |
+
+## Lệnh
+
+```bash
+npm run dev      # chạy thử
+npm run build    # tsc --noEmit rồi vite build → dist/
+npm run icons    # tạo lại icon từ public/favicon.svg
+```
+
+## Cách làm việc
+
+- Chủ dự án giao tiếp bằng tiếng Việt; chữ trong app là tiếng Việt có đầy đủ dấu (không làm song ngữ).
+- Không xóa file. Ghi rõ đâu là fact, đâu là giả định.
+- Kiểm tra giao diện ở khổ iPhone, cả sáng và tối. `window.ST` có sẵn `parseCSV`, `toCSV`, `decodeBase64Payload`, `getAll` để test.
+- Commit dùng tác giả `Nathan Le <nathan-h-le@users.noreply.github.com>`.
+- Tài liệu kèm theo (hướng dẫn Shortcut, script Python, test) nằm ở thư mục dự án của Claude, không ở repo này.
