@@ -135,7 +135,8 @@ export function parseCSV(input: string): ParseResult {
       continue;
     }
     const date = normDate(cells[col.date]);
-    const app = cells[col.app].trim().replace(/\s+/g, ' ');
+    // Shortcuts có thể trả về tên kèm thời lượng, ví dụ "Facebook (1h 40m)": bỏ phần trong ngoặc
+    const app = cells[col.app].trim().replace(/\s+/g, ' ').replace(/\s*\((?:\d+\s*(?:h|m|s|min|giờ|phút)\s*)+\)$/i, '');
     const minutes = normMinutes(cells[col.minutes], delim);
     if (!date) errors.push({ line, reason: 'ngày không hợp lệ', text });
     else if (!app) errors.push({ line, reason: 'thiếu tên app', text });
