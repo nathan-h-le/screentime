@@ -9,6 +9,7 @@ import {
 import { collection, doc, onSnapshot, writeBatch, type Firestore } from 'firebase/firestore';
 import { auth, configured, db } from './firebase';
 import { localAll, localPut } from './local';
+import { cleanApp } from './csv';
 import { sampleRows } from './sample';
 import type { Range, Row } from './types';
 
@@ -139,7 +140,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const rows: Row[] = [];
         s.forEach((d) => {
           const data = d.data() as { date: string; apps?: Record<string, number> };
-          for (const [a, m] of Object.entries(data.apps ?? {})) rows.push({ date: data.date ?? d.id, app: a, minutes: m });
+          for (const [a, m] of Object.entries(data.apps ?? {})) rows.push({ date: data.date ?? d.id, app: cleanApp(a), minutes: m });
         });
         setCloudRows(rows);
       });

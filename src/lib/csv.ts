@@ -135,8 +135,7 @@ export function parseCSV(input: string): ParseResult {
       continue;
     }
     const date = normDate(cells[col.date]);
-    // Shortcuts có thể trả về tên kèm thời lượng, ví dụ "Facebook (1h 40m)": bỏ phần trong ngoặc
-    const app = cells[col.app].trim().replace(/\s+/g, ' ').replace(/\s*\((?:\d+\s*(?:h|m|s|min|giờ|phút)\s*)+\)$/i, '');
+    const app = cleanApp(cells[col.app]);
     const minutes = normMinutes(cells[col.minutes], delim);
     if (!date) errors.push({ line, reason: 'ngày không hợp lệ', text });
     else if (!app) errors.push({ line, reason: 'thiếu tên app', text });
@@ -173,4 +172,16 @@ export function decodeBase64Payload(p: string): string {
   const bin = atob(s);
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return new TextDecoder('utf-8').decode(bytes);
+}
+
+// Ký tự vô hình mà iOS hay chèn quanh số liệu (bidi isolate, zero-width…)
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const DURATION = /^(?:\d+(?:[.,]\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|g|giờ|p|phút|giây)\s*)+$/i;
+
+/** Chuẩn hoá tên app. Shortcuts có thể trả về "Facebook (1h 40m)": bỏ phần thời lượng trong ngoặc ở cuối. */
+export function cleanApp(name: string): string {
+  let s = String(name ?? '').replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
+  const m = s.match(/^(.*?)\s*\(([^()]*)\)$/);
+  if (m && m[1] && DURATION.test(m[2].trim())) s = m[1].trim();
+  return s;
 }
