@@ -27,7 +27,9 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 
 - **Trên máy:** IndexedDB `screentime`, store `usage`, keyPath `[date, app]`. Đây là tên của bản v1 (HTML thuần), **đừng đổi** kẻo mất dữ liệu đã nhập. Lưu ý mọi repo GitHub Pages của `nathan-h-le` dùng chung origin `nathan-h-le.github.io`, nên khoá `localStorage` đều có tiền tố `st.`.
 - **Firebase (khi có biến `VITE_FIREBASE_*`):** `users/{uid}/days/{YYYY-MM-DD}` = `{ date, apps: { [tên app]: phút }, updatedAt }`, ghi `merge: true`. Mỗi ngày một document nên nhập 28 ngày chỉ tốn khoảng 28 lượt ghi. Lần đăng nhập đầu, dữ liệu trên máy được đẩy lên (cờ `st.synced.<uid>`). Khi đã đăng nhập, mỗi lần nhập vẫn ghi thêm một bản vào IndexedDB.
-- Chưa có cấu hình hoặc chọn "Dùng trên máy này" thì chạy chế độ lưu trên máy.
+- Cấu hình Firebase mặc định (project `point-habit-71d3f`, dùng chung với Point Habit) nằm thẳng trong `src/lib/firebase.ts` vì đây là cấu hình web công khai; proxy của Claude không cho đặt biến Actions. `VITE_FIREBASE_API_KEY=off` để tắt đồng bộ khi build/test.
+- Chọn "Dùng trên máy này" thì chạy chế độ lưu trên máy.
+- **Shortcut gửi thẳng (2026-12-12):** Shortcut đổi refresh token (tab Dữ liệu → "Sao chép mã kết nối") lấy id_token qua `securetoken.googleapis.com/v1/token`, rồi PATCH Firestore REST `users/{uid}/inbox/shortcut` = `{ csv, at }`. App nghe document này, mỗi `at` chỉ nạp một lần (khoá `st.inbox.<uid>`), ghi vào IndexedDB và `days`. Thu hồi mã = đổi mật khẩu.
 
 ## Quy ước tính
 

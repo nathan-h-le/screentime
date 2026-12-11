@@ -6,7 +6,7 @@ import { importText, type ImportMessage } from '../lib/importer';
 import { useStore } from '../lib/store';
 
 export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: ImportMessage | null) => void }) {
-  const { realRows, importRows, lastBackup, markBackup, cloud, user, guest, signOut, leaveGuest } = useStore();
+  const { realRows, importRows, lastBackup, markBackup, cloud, user, guest, signOut, leaveGuest, lastAuto, shortcutToken } = useStore();
   const [paste, setPaste] = useState('');
   const [persist, setPersist] = useState<boolean | null>(null);
 
@@ -84,6 +84,18 @@ export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: I
     }
   };
 
+  const copyToken = async () => {
+    const t = shortcutToken();
+    if (!t) return toast('Hãy đăng nhập trước');
+    try {
+      await navigator.clipboard.writeText(t);
+      toast('Đã sao chép mã kết nối');
+    } catch {
+      setPaste(t);
+      toast('Không ghi được clipboard, mã đã nằm trong ô dán để bạn tự sao chép');
+    }
+  };
+
   return (
     <>
       <header className="top">
@@ -123,6 +135,24 @@ export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: I
           </p>
         )}
       </section>
+
+      {cloud && user && (
+        <section className="card" id="autoCard">
+          <h2 className="card-title">Tự động từ Shortcut</h2>
+          <p className="hint first">
+            Shortcut có thể gửi dữ liệu thẳng lên tài khoản này, app tự nạp khi mở. Bấm nút dưới để sao chép mã kết nối rồi dán vào
+            Shortcut. Giữ mã này riêng tư; muốn thu hồi thì đổi mật khẩu tài khoản.
+          </p>
+          <button className="btn" id="tokenBtn" onClick={copyToken}>
+            Sao chép mã kết nối
+          </button>
+          <p className="hint" id="autoInfo">
+            {lastAuto
+              ? `Lần nhận gần nhất: ${lastAuto.count} dòng${/^\d{4}-/.test(lastAuto.at) ? `, gửi lúc ${new Date(lastAuto.at).toLocaleString('vi-VN')}` : ''}.`
+              : 'Chưa nhận dữ liệu nào từ Shortcut.'}
+          </p>
+        </section>
+      )}
 
       <section className="card">
         <h2 className="card-title">Sao lưu</h2>

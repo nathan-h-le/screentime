@@ -7,13 +7,14 @@ import {
   signOut as fbSignOut,
 } from 'firebase/auth';
 import { collection, doc, onSnapshot, writeBatch, type Firestore } from 'firebase/firestore';
+import { toast } from '../components/Toast';
 import { auth, configured, db } from './firebase';
 import { localAll, localPut } from './local';
-import { cleanApp } from './csv';
+import { cleanApp, parseCSV } from './csv';
 import { sampleRows } from './sample';
 import type { Range, Row } from './types';
 
-const K = { range: 'st.range', app: 'st.app', guest: 'st.guest', backup: 'st.lastBackup', synced: 'st.synced.' };
+const K = { range: 'st.range', app: 'st.app', guest: 'st.guest', backup: 'st.lastBackup', synced: 'st.synced.', inbox: 'st.inbox.' };
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -65,6 +66,10 @@ interface Store {
   signOut: () => Promise<void>;
   continueAsGuest: () => void;
   leaveGuest: () => void;
+  /** Lần cuối nhận dữ liệu Shortcut gửi thẳng lên Firestore (users/{uid}/inbox/shortcut). */
+  lastAuto: { at: string; count: number } | null;
+  /** Refresh token để Shortcut tự lấy quyền ghi (null nếu chưa đăng nhập). */
+  shortcutToken: () => string | null;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -100,6 +105,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(!configured);
   const [guest, setGuest] = useState(() => !configured || load(K.guest, false));
   const uid = useRef<string | null>(null);
+  const [lastAuto, setLastAuto] = useState<{ at: string; count: number } | null>(null);
 
   const reloadLocal = useCallback(async () => {
     try {
@@ -126,6 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUser(u ? { uid: u.uid, email: u.email } : null);
       if (!u) {
         setCloudRows(null);
+        setLastAuto(null);
         setAuthReady(true);
         return;
       }
@@ -144,6 +151,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         setCloudRows(rows);
       });
+      // Shortcut gửi CSV thẳng lên users/{uid}/inbox/shortcut = { csv, at } qua Firestore REST.
+      // Mỗi giá trị `at` chỉ nạp một lần (khoá st.inbox.<uid>).
+      const stopDays = stop;
+      const stopInbox = onSnapshot(doc(store, 'users', u.uid, 'inbox', 'shortcut'), (snap) => {
+        const d = snap.data() as { csv?: string; at?: string } | undefined;
+        if (!d?.csv) return;
+        const at = String(d.at || d.csv.length);
+        const key = K.inbox + u.uid;
+        const prev = load<{ at: string; count: number } | null>(key, null);
+        if (prev?.at === at) {
+          setLastAuto(prev);
+          return;
+        }
+        const { rows } = parseCSV(d.csv);
+        if (!rows.length) return;
+        void (async () => {
+          await localPut(rows);
+          pushDays(store, u.uid, rows);
+          const info = { at, count: rows.length };
+          save(key, info);
+          setLastAuto(info);
+          const days = new Set(rows.map((r) => r.date)).size;
+          toast(`Đã nhận ${rows.length} dòng (${days} ngày) từ Shortcut`);
+        })();
+      });
+      stop = () => {
+        stopDays?.();
+        stopInbox();
+      };
       setAuthReady(true);
     });
     return () => {
@@ -201,12 +237,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         save(K.guest, false);
         setGuest(false);
       },
+      shortcutToken: () => auth?.currentUser?.refreshToken ?? null,
     }),
     [reloadLocal],
   );
 
   return (
-    <Ctx.Provider value={{ rows, realRows, isSample, loaded, range, app, lastBackup, user, authReady, guest, cloud: configured, ...api }}>
+    <Ctx.Provider value={{ rows, realRows, isSample, loaded, range, app, lastBackup, user, authReady, guest, cloud: configured, lastAuto, ...api }}>
       {children}
     </Ctx.Provider>
   );
