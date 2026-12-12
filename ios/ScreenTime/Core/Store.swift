@@ -26,9 +26,32 @@ final class UsageRecord {
     var row: UsageRow { UsageRow(day: day, app: app, minutes: minutes) }
 }
 
+/// Mục tiêu cho một app: giới hạn (app xấu) hoặc tối thiểu (app tốt). Mỗi app tối đa một mục tiêu.
+@Model
+final class AppGoal {
+    var app: String = ""
+    var kindRaw: String = GoalKind.limit.rawValue
+    var minutes: Double = 60
+    var createdAt: Date = Date()
+
+    init(app: String, kind: GoalKind, minutes: Double) {
+        self.app = app
+        self.kindRaw = kind.rawValue
+        self.minutes = minutes
+        self.createdAt = Date()
+    }
+
+    var kind: GoalKind {
+        get { GoalKind(rawValue: kindRaw) ?? .limit }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    var rule: GoalRule { GoalRule(app: app, kind: kind, minutes: minutes) }
+}
+
 enum Persistence {
     static let container: ModelContainer = {
-        let schema = Schema([UsageRecord.self])
+        let schema = Schema([UsageRecord.self, AppGoal.self])
         let config = ModelConfiguration("ScreenTime", schema: schema)
         do {
             return try ModelContainer(for: schema, configurations: config)

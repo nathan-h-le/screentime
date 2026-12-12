@@ -63,3 +63,24 @@ print(Insights.make(sample, period: .week, anchor: "2026-12-11", goal: 240).map(
 print(Insights.make(sample, period: .day, anchor: "2026-12-11", goal: 240).map(\.text))
 print(Fmt.duration(252), "/", Fmt.short(45), "/", Fmt.axis(90), "/", Fmt.delta(0.18), "/", Fmt.percent(0.004), "/", Day.longLabel("2026-12-11"), "/", Day.weekdayShort)
 print(fails == 0 ? "ALL PASSED" : "\(fails) FAILED")
+
+// Mục tiêu theo app
+do {
+    let ds = Dataset([
+        UsageRow(day: "2026-12-01", app: "Facebook", minutes: 90), UsageRow(day: "2026-12-01", app: "Anki", minutes: 40),
+        UsageRow(day: "2026-12-02", app: "Facebook", minutes: 30),
+        UsageRow(day: "2026-12-04", app: "Facebook", minutes: 60), UsageRow(day: "2026-12-04", app: "Anki", minutes: 30),
+    ])
+    let days = Day.range("2026-12-01", "2026-12-04")
+    let fb = GoalEngine.report(GoalRule(app: "Facebook", kind: .limit, minutes: 60), data: ds, days: days)
+    check(fb.days.count == 3 && fb.passed == 2 && fb.currentStreak == 2 && fb.bestStreak == 2, "limit: ngày trống không tính, = ngưỡng là đạt")
+    let anki = GoalEngine.report(GoalRule(app: "Anki", kind: .target, minutes: 30), data: ds, days: days)
+    check(anki.passed == 2 && !anki.days[1].passed && anki.currentStreak == 1 && anki.bestStreak == 1, "target: không mở app là trượt")
+    let rules = [GoalRule(app: "Facebook", kind: .limit, minutes: 60), GoalRule(app: "Anki", kind: .target, minutes: 30)]
+    let sc = GoalEngine.dailyScores(rules, data: ds, days: days)
+    check(sc.map(\.met) == [1, 1, 2], "điểm ngày")
+    check(GoalEngine.perfectStreak(rules, data: ds) == 1, "chuỗi đạt hết")
+    let sug = GoalEngine.suggestions(ds, existing: ["Facebook"])
+    check(sug.first?.app == "Anki" && sug.first?.kind == .limit, "gợi ý")
+    print(fails == 0 ? "GOALS PASSED" : "\(fails) FAILED")
+}

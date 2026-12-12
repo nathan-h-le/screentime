@@ -10,7 +10,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ScreenTim
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from translations import T, SHORTCUT_PHRASES  # noqa: E402
 
-CALLS = r'(?:\bL|\bText|\bButton|\bLabel|\bSection|\bLabeledContent|\bPicker|\bTab|navigationTitle|ContentUnavailableView|DatePicker|DisclosureGroup|accessibilityLabel|accessibilityHint|confirmationDialog|SharePreview|\.alert|IntentDescription|Summary)\(\s*'
+CALLS = r'(?:\bL|\bText|\bButton|\bLabel|\bSection|\bLabeledContent|\bPicker|\bTab|\bTextField|navigationTitle|ContentUnavailableView|DatePicker|DisclosureGroup|accessibilityLabel|accessibilityHint|confirmationDialog|SharePreview|\.alert|IntentDescription|Summary)\(\s*'
 LIT = r'"((?:[^"\\]|\\.)*)"'
 PATTERNS = [
     re.compile(CALLS + LIT),

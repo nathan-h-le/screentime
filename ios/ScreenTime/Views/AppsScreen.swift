@@ -23,6 +23,7 @@ enum AppRange: Int, CaseIterable, Identifiable {
 struct AppsScreen: View {
     let data: Dataset
     let isSample: Bool
+    var rules: [GoalRule] = []
     @State private var range: AppRange = .d28
     @State private var query = ""
 
@@ -56,7 +57,7 @@ struct AppsScreen: View {
             .navigationTitle("Apps")
             .searchable(text: $query, prompt: Text("Search apps and websites"))
             .navigationDestination(for: String.self) { app in
-                AppDetailView(data: data, app: app)
+                AppDetailView(data: data, app: app, goal: rules.first { $0.app == app })
             }
         }
     }
@@ -110,8 +111,10 @@ struct AppSummaryRow: View {
 struct AppDetailView: View {
     let data: Dataset
     let app: String
+    var goal: GoalRule?
     @State private var range: AppRange = .d28
     @State private var selected: Date?
+    @State private var showEditor = false
 
     var body: some View {
         let span = range.span(data)
@@ -165,6 +168,14 @@ struct AppDetailView: View {
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                                 .foregroundStyle(.secondary)
                         }
+                        if let goal {
+                            RuleMark(y: .value("Goal", goal.minutes))
+                                .lineStyle(StrokeStyle(lineWidth: 1.5))
+                                .foregroundStyle(goal.kind == .limit ? Palette.warn : Palette.good)
+                                .annotation(position: .top, alignment: .trailing) {
+                                    Text(goal.kind == .limit ? L("Limit") : L("Target")).font(.caption2).foregroundStyle(.secondary)
+                                }
+                        }
                         if let d = selDay, let v = values.first(where: { $0.day == d }) {
                             RuleMark(x: .value("Selected", v.date, unit: .day))
                                 .foregroundStyle(Color.secondary.opacity(0.4))
@@ -184,7 +195,7 @@ struct AppDetailView: View {
                     }
                     .chartXSelection(value: $selected)
                     .chartYAxis {
-                        AxisMarks(position: .leading, values: .stride(by: Fmt.axisStep(forMax: peak?.minutes ?? 0))) { v in
+                        AxisMarks(position: .leading, values: .stride(by: Fmt.axisStep(forMax: max(goal?.minutes ?? 0, peak?.minutes ?? 0)))) { v in
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(.quaternary)
                             AxisValueLabel { if let m = v.as(Double.self) { Text(Fmt.axis(m)) } }
                         }
@@ -196,6 +207,18 @@ struct AppDetailView: View {
                     }
                     .frame(height: 220)
                     .padding(.top, 30)
+                }
+
+                if let goal {
+                    GoalCard(report: GoalEngine.report(goal, data: data, days: span.days), color: color, showsName: false)
+                } else {
+                    Card {
+                        Button {
+                            showEditor = true
+                        } label: {
+                            Label("Set a goal for this app", systemImage: "target")
+                        }
+                    }
                 }
 
                 WeekdayCard(averages: data.weekdayAverages(span.days, app: app),
@@ -221,6 +244,14 @@ struct AppDetailView: View {
         .background(AppBackground())
         .navigationTitle(app)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if goal != nil {
+                Button("Edit goal", systemImage: "target") { showEditor = true }
+            }
+        }
+        .sheet(isPresented: $showEditor) {
+            GoalEditor(data: data, initial: goal ?? GoalRule(app: app, kind: .limit, minutes: 60), isNew: goal == nil, lockApp: true)
+        }
     }
 }
 

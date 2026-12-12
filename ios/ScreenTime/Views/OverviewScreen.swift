@@ -4,6 +4,7 @@ import Charts
 struct OverviewScreen: View {
     let data: Dataset
     let isSample: Bool
+    var rules: [GoalRule] = []
     @State private var period: Period = .week
     @State private var anchor: String?
     @State private var showPicker = false
@@ -57,7 +58,7 @@ struct OverviewScreen: View {
                             WeekdayCard(averages: data.weekdayAverages(span.days),
                                         subtitle: L("Average per weekday, counting only days with data"))
                         }
-                        let insights = Insights.make(data, period: period, anchor: a, goal: goal)
+                        let insights = Insights.make(data, period: period, anchor: a, goal: goal, rules: rules)
                         if !insights.isEmpty { InsightsCard(items: insights) }
                         AppListCard(data: data, stats: cur, limit: 10)
                     }
@@ -68,7 +69,7 @@ struct OverviewScreen: View {
             .background(AppBackground())
             .navigationTitle("Overview")
             .navigationDestination(for: String.self) { app in
-                AppDetailView(data: data, app: app)
+                AppDetailView(data: data, app: app, goal: rules.first { $0.app == app })
             }
             .sheet(isPresented: $showPicker) {
                 DayPickerSheet(selected: a, first: data.first ?? Day.today, last: lastDay) { anchor = $0 }

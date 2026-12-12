@@ -18,6 +18,23 @@
         }
       }
     },
+    "%@ days": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ngày"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Tage"
+          }
+        }
+      }
+    },
     "%@ days without data are left out of the average.": {
       "extractionState": "manual",
       "localizations": {
@@ -103,6 +120,40 @@
         }
       }
     },
+    "%@ of %@ goal-days met": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt %1$@/%2$@ lượt mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ Ziel-Tagen erreicht"
+          }
+        }
+      }
+    },
+    "%@ of %@ goals met": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt %1$@/%2$@ mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ Zielen erreicht"
+          }
+        }
+      }
+    },
     "%@ of your %@ goal used": {
       "extractionState": "manual",
       "localizations": {
@@ -154,6 +205,23 @@
         }
       }
     },
+    "%@ perfect days": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ngày đạt trọn vẹn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ perfekte Tage"
+          }
+        }
+      }
+    },
     "%@ up %@ from the day before.": {
       "extractionState": "manual",
       "localizations": {
@@ -188,6 +256,23 @@
         }
       }
     },
+    "%@-day perfect streak": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuỗi %@ ngày đạt trọn vẹn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ perfekte Tage in Folge"
+          }
+        }
+      }
+    },
     "%@-day streak within your goal.": {
       "extractionState": "manual",
       "localizations": {
@@ -201,6 +286,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ Tage in Folge im Ziel."
+          }
+        }
+      }
+    },
+    "%@/%@ days": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@/%2$@ ngày"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@/%2$@ Tage"
           }
         }
       }
@@ -324,6 +426,23 @@
         }
       }
     },
+    "Add goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel hinzufügen"
+          }
+        }
+      }
+    },
     "Add the Screen Time action “Get App & Website Activity” and set it to Yesterday.": {
       "extractionState": "manual",
       "localizations": {
@@ -426,6 +545,91 @@
         }
       }
     },
+    "An app you want to use less. A day passes when you stay at or under the time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App bạn muốn dùng ít đi. Ngày nào dùng không quá mức này là đạt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App, die du weniger nutzen willst. Ein Tag gilt als geschafft, wenn du die Zeit nicht überschreitest."
+          }
+        }
+      }
+    },
+    "An app you want to use more. A day passes when you reach the time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App bạn muốn dùng nhiều hơn. Ngày nào dùng đủ mức này là đạt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App, die du mehr nutzen willst. Ein Tag gilt als geschafft, wenn du die Zeit erreichst."
+          }
+        }
+      }
+    },
+    "App goals met %@ of the time (%@ of %@ checks).": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt mục tiêu ứng dụng %1$@ (%2$@/%3$@ lượt)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Ziele zu %1$@ erreicht (%2$@ von %3$@)."
+          }
+        }
+      }
+    },
+    "App goals met: %@ of %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt %1$@/%2$@ mục tiêu ứng dụng."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Ziele erreicht: %1$@ von %2$@."
+          }
+        }
+      }
+    },
+    "App or website": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng hoặc trang web"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App oder Website"
+          }
+        }
+      }
+    },
     "Apple only lets the Shortcuts app read Screen Time. A small shortcut reads it and passes the numbers to ScreenTime. You set it up once.": {
       "extractionState": "manual",
       "localizations": {
@@ -473,6 +677,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apps und Websites"
+          }
+        }
+      }
+    },
+    "Apps to use less": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App nên dùng ít"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger nutzen"
+          }
+        }
+      }
+    },
+    "Apps to use more": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App nên dùng nhiều"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr nutzen"
           }
         }
       }
@@ -528,6 +766,23 @@
         }
       }
     },
+    "Average use": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng trung bình"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnittliche Nutzung"
+          }
+        }
+      }
+    },
     "Avg %@": {
       "extractionState": "manual",
       "localizations": {
@@ -541,6 +796,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ø %@"
+          }
+        }
+      }
+    },
+    "Best streak": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuỗi dài nhất"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beste Serie"
           }
         }
       }
@@ -626,6 +898,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "CSV-Text"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huỷ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
           }
         }
       }
@@ -783,6 +1072,23 @@
         }
       }
     },
+    "Current streak": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuỗi hiện tại"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Serie"
+          }
+        }
+      }
+    },
     "Daily average": {
       "extractionState": "manual",
       "localizations": {
@@ -813,6 +1119,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tagesziel"
+          }
+        }
+      }
+    },
+    "Daily time": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian mỗi ngày"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit pro Tag"
           }
         }
       }
@@ -936,6 +1259,23 @@
         }
       }
     },
+    "Days you would have met it": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số ngày lẽ ra đã đạt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage, an denen du es geschafft hättest"
+          }
+        }
+      }
+    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -987,6 +1327,40 @@
         }
       }
     },
+    "Delete goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel löschen"
+          }
+        }
+      }
+    },
+    "Delete this goal?": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá mục tiêu này?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Ziel löschen?"
+          }
+        }
+      }
+    },
     "Done": {
       "extractionState": "manual",
       "localizations": {
@@ -1017,6 +1391,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jedes Segment ist der Anteil einer App am Tag"
+          }
+        }
+      }
+    },
+    "Edit goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sửa mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel bearbeiten"
           }
         }
       }
@@ -1085,6 +1476,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ziel an %1$@ von %2$@ Tagen mit Daten erreicht."
+          }
+        }
+      }
+    },
+    "Goals": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục tiêu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziele"
+          }
+        }
+      }
+    },
+    "Goals met %@ of the time": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt mục tiêu %@ số lượt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziele zu %@ erreicht"
           }
         }
       }
@@ -1242,6 +1667,23 @@
         }
       }
     },
+    "Last 28 days": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "28 ngày gần nhất"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 28 Tage"
+          }
+        }
+      }
+    },
     "Last received": {
       "extractionState": "manual",
       "localizations": {
@@ -1310,6 +1752,40 @@
         }
       }
     },
+    "Limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit"
+          }
+        }
+      }
+    },
+    "Limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits"
+          }
+        }
+      }
+    },
     "Look around with sample data": {
       "extractionState": "manual",
       "localizations": {
@@ -1323,6 +1799,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit Beispieldaten umsehen"
+          }
+        }
+      }
+    },
+    "Met": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreicht"
           }
         }
       }
@@ -1429,6 +1922,23 @@
         }
       }
     },
+    "Name, e.g. Facebook": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên, ví dụ Facebook"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, z. B. Facebook"
+          }
+        }
+      }
+    },
     "Never": {
       "extractionState": "manual",
       "localizations": {
@@ -1442,6 +1952,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch nie"
+          }
+        }
+      }
+    },
+    "New goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục tiêu mới"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Ziel"
           }
         }
       }
@@ -1544,6 +2071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus"
+          }
+        }
+      }
+    },
+    "On track": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức độ đạt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Kurs"
           }
         }
       }
@@ -1663,6 +2207,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einsetzen"
+          }
+        }
+      }
+    },
+    "Pick apps to use less and apps to use more, then set a daily time for each.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn app muốn dùng ít đi và app muốn dùng nhiều hơn, rồi đặt thời gian mỗi ngày cho từng app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle Apps, die du weniger, und Apps, die du mehr nutzen willst, und lege für jede eine Tageszeit fest."
           }
         }
       }
@@ -1803,6 +2364,23 @@
         }
       }
     },
+    "Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
     "Save ${items} for ${date}": {
       "extractionState": "manual",
       "localizations": {
@@ -1922,6 +2500,23 @@
         }
       }
     },
+    "Set a goal for this app": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt mục tiêu cho app này"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel für diese App festlegen"
+          }
+        }
+      }
+    },
     "Set it up by hand": {
       "extractionState": "manual",
       "localizations": {
@@ -1952,6 +2547,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurzbefehl einrichten"
+          }
+        }
+      }
+    },
+    "Share of goals met per day": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tỉ lệ mục tiêu đạt mỗi ngày"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteil erreichter Ziele pro Tag"
           }
         }
       }
@@ -2007,6 +2619,23 @@
         }
       }
     },
+    "Suggestions from your most used apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gợi ý từ các app bạn dùng nhiều nhất"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschläge aus deinen meistgenutzten Apps"
+          }
+        }
+      }
+    },
     "Tap the button, then tap Add Shortcut.": {
       "extractionState": "manual",
       "localizations": {
@@ -2020,6 +2649,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tippe auf die Taste und dann auf „Kurzbefehl hinzufügen“."
+          }
+        }
+      }
+    },
+    "Target": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tối thiểu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestens"
+          }
+        }
+      }
+    },
+    "Targets": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức tối thiểu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestziele"
           }
         }
       }
@@ -2211,6 +2874,40 @@
         }
       }
     },
+    "Type": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loại"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art"
+          }
+        }
+      }
+    },
+    "Use your iPhone on purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng iPhone có chủ đích"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutze dein iPhone bewusst"
+          }
+        }
+      }
+    },
     "Week": {
       "extractionState": "manual",
       "localizations": {
@@ -2398,6 +3095,23 @@
         }
       }
     },
+    "met": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đạt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erreicht"
+          }
+        }
+      }
+    },
     "missing app name": {
       "extractionState": "manual",
       "localizations": {
@@ -2445,6 +3159,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "keine Daten"
+          }
+        }
+      }
+    },
+    "not met": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không đạt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht erreicht"
           }
         }
       }

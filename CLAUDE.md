@@ -55,7 +55,7 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 
 ## Bản iOS (thư mục `ios/`, từ 2026-12-12)
 
-App SwiftUI riêng, không dùng chung mã với bản web. Xem `ios/README.md`. Tóm tắt quyết định: iOS 26, SwiftData trên máy, không đăng nhập, không Firebase; action App Intents "Save to ScreenTime" nhận thẳng kết quả tác vụ Screen Time của Phím tắt; giao diện tiếng Anh (gốc), Việt, Đức; test bằng tài khoản Apple miễn phí (ký lại mỗi 7 ngày), sau đó mới lên App Store.
+App SwiftUI riêng, không dùng chung mã với bản web. Xem `ios/README.md`. Tóm tắt quyết định: iOS 26, SwiftData trên máy, không đăng nhập, không Firebase; action App Intents "Save to ScreenTime" nhận thẳng kết quả tác vụ Screen Time của Phím tắt; giao diện tiếng Anh (gốc), Việt, Đức; tab Mục tiêu cho từng app (app xấu: giới hạn, dùng ≤ ngưỡng là đạt; app tốt: tối thiểu, dùng ≥ ngưỡng là đạt); test bằng tài khoản Apple miễn phí (ký lại mỗi 7 ngày), sau đó mới lên App Store.
 
 ## Lệnh
 

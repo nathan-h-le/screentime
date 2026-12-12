@@ -11,8 +11,9 @@ Bản app iPhone của ScreenTime. Dữ liệu lấy từ tác vụ Screen Time 
 | Thư mục | Nội dung |
 | --- | --- |
 | `ScreenTime/Core/` | Phần lõi chỉ dùng Foundation: đọc mục "Facebook (1h 40m)" (`ActivityParser`), CSV, thống kê (`Dataset`, `Span`, `Insights`), dữ liệu mẫu. `Store.swift` là SwiftData. |
+| `ScreenTime/Core/Goals.swift` | Mục tiêu theo app: `limit` (app xấu, dùng ≤ ngưỡng là đạt) và `target` (app tốt, dùng ≥ ngưỡng là đạt); tỉ lệ đạt, chuỗi, điểm ngày. Ngày không có dữ liệu không tính. |
 | `ScreenTime/Intents/` | Action cho Phím tắt: "Save to ScreenTime" (nhận thẳng kết quả của tác vụ Screen Time), "Import CSV into ScreenTime", "Latest Screen Time summary". |
-| `ScreenTime/Views/` | 3 tab Tổng quan / Ứng dụng / Dữ liệu, màn cài phím tắt, màn giới thiệu. |
+| `ScreenTime/Views/` | 4 tab Tổng quan / Ứng dụng / Mục tiêu / Dữ liệu, màn cài phím tắt, màn giới thiệu. |
 | `ScreenTime/App/AppConfig.swift` | Link iCloud của shortcut dựng sẵn (điền khi có) và câu lệnh AI cho Phím tắt. |
 | `ScreenTime/*.xcstrings` | Bản dịch. **Đừng sửa tay**: sửa `tools/translations.py` rồi chạy `python3 ios/tools/l10n.py`. |
 | `CoreTests/main.swift` | Test phần lõi, chạy được trên Linux/macOS không cần Xcode. |

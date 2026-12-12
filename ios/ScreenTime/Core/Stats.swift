@@ -171,7 +171,7 @@ nonisolated struct Insight: Identifiable, Hashable, Sendable {
 }
 
 nonisolated enum Insights {
-    static func make(_ data: Dataset, period: Period, anchor: String, goal: Double) -> [Insight] {
+    static func make(_ data: Dataset, period: Period, anchor: String, goal: Double, rules: [GoalRule] = []) -> [Insight] {
         let cur = data.stats(Span.of(period, anchor: anchor))
         guard cur.dataDays > 0 else { return [] }
         let prev = data.previous(period, anchor: anchor)
@@ -213,6 +213,17 @@ nonisolated enum Insights {
             }
             let streak = data.goalStreak(goal)
             if streak >= 2 { out.append(Insight(symbol: "leaf", text: L("\(Fmt.int(streak))-day streak within your goal."))) }
+        }
+
+        if !rules.isEmpty {
+            let scores = GoalEngine.dailyScores(rules, data: data, days: cur.span.days)
+            let met = scores.reduce(0) { $0 + $1.met }, total = scores.reduce(0) { $0 + $1.total }
+            if total > 0 {
+                let rate = Fmt.percent(Double(met) / Double(total))
+                out.append(Insight(symbol: "target", text: period == .day
+                    ? L("App goals met: \(Fmt.int(met)) of \(Fmt.int(total)).")
+                    : L("App goals met \(rate) of the time (\(Fmt.int(met)) of \(Fmt.int(total)) checks).")))
+            }
         }
 
         if period != .day, cur.dataDays < cur.span.days.count {
