@@ -196,9 +196,13 @@ T = {
         "de": "Wenn iOS fragt, ob der Kurzbefehl Bildschirmzeit-Daten verwenden darf, wähle „Immer erlauben“. Sonst hält die tägliche Ausführung an und fragt nach."},
     "Within your goal, %@ to spare.": {"vi": "Trong mục tiêu, còn dư %@.", "de": "Im Ziel, %@ Luft."},
     "Your data": {"vi": "Dữ liệu của bạn", "de": "Deine Daten"},
-    "Your data stays on this iPhone. There is no account, and nothing is sent to a server.": {
-        "vi": "Dữ liệu chỉ nằm trên iPhone này. Không có tài khoản và không gửi gì lên máy chủ.",
-        "de": "Deine Daten bleiben auf diesem iPhone. Es gibt kein Konto, und nichts wird an einen Server gesendet."},
+    "Your data stays on this iPhone. There is no account and no server of ours.": {
+        "vi": "Dữ liệu chỉ nằm trên iPhone này. Không có tài khoản, không có máy chủ riêng của app.",
+        "de": "Deine Daten bleiben auf diesem iPhone. Es gibt kein Konto und keinen eigenen Server."},
+    "App icons from the App Store": {"vi": "Lấy icon app từ App Store", "de": "App-Symbole aus dem App Store"},
+    "To show icons, app names (not usage times) are looked up in Apple's App Store. Turn this off to show letters instead.": {
+        "vi": "Để hiện icon, app gửi tên ứng dụng (không gửi thời gian dùng) lên App Store của Apple để tra. Tắt đi thì hiện chữ cái đầu.",
+        "de": "Für die Symbole werden App-Namen (keine Nutzungszeiten) im App Store von Apple gesucht. Schalte das aus, um stattdessen Buchstaben zu zeigen."},
     "iPhone keeps about four weeks of Screen Time. Import it once so your history starts today.": {
         "vi": "iPhone chỉ giữ khoảng bốn tuần Thời gian sử dụng. Nhập một lần để lịch sử bắt đầu từ hôm nay.",
         "de": "Das iPhone speichert etwa vier Wochen Bildschirmzeit. Importiere sie einmal, damit deine Historie ab heute vollständig ist."},

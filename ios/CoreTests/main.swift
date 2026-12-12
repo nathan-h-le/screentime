@@ -84,3 +84,15 @@ do {
     check(sug.first?.app == "Anki" && sug.first?.kind == .limit, "gợi ý")
     print(fails == 0 ? "GOALS PASSED" : "\(fails) FAILED")
 }
+
+// Icon
+do {
+    check(IconMatch.isDomain("claude.ai") && IconMatch.isDomain("nathan-h-le.github.io") && !IconMatch.isDomain("Google Maps") && !IconMatch.isDomain("Mein dm"), "domain")
+    check(IconMatch.norm("Zalo – Nhắn tin") == "zalo nhan tin", "norm \(IconMatch.norm("Zalo – Nhắn tin"))")
+    let res: [(name: String, artwork: String?)] = [("Facebook Lite", "a/100x100bb.jpg"), ("Facebook", "b/100x100bb.jpg")]
+    check(IconMatch.pick("Facebook", res) == "b/256x256bb.jpg", "exact first")
+    check(IconMatch.pick("Chrome", [("Google Chrome", "c/100x100bb.png")]) == "c/256x256bb.png", "word match")
+    check(IconMatch.pick("Anki", [("AnkiMobile Flashcards", "x")]) == nil, "no partial word")
+    check(IconMatch.searchURL("Mein dm")?.absoluteString.contains("term=Mein%20dm") == true, "url")
+    print(fails == 0 ? "ICONS PASSED" : "\(fails) FAILED")
+}

@@ -19,6 +19,7 @@ struct DataScreen: View {
     let recordCount: Int
     @Environment(\.modelContext) private var context
     @AppStorage("st.goal") private var goal: Double = 0
+    @AppStorage(IconCache.enabledKey) private var iconsFromStore = true
     @AppStorage(ImportStatus.atKey) private var lastAt: Double = 0
     @AppStorage(ImportStatus.infoKey) private var lastInfo: String = ""
     @State private var importing = false
@@ -87,12 +88,19 @@ struct DataScreen: View {
                     Text("Shown as a ring and a line on the charts.")
                 }
 
-                Section("Privacy") {
+                Section {
                     Label {
-                        Text("Your data stays on this iPhone. There is no account, and nothing is sent to a server.")
+                        Text("Your data stays on this iPhone. There is no account and no server of ours.")
                     } icon: {
                         Image(systemName: "lock.shield")
                     }
+                    Toggle(isOn: $iconsFromStore) {
+                        Label("App icons from the App Store", systemImage: "app.dashed")
+                    }
+                } header: {
+                    Text("Privacy")
+                } footer: {
+                    Text("To show icons, app names (not usage times) are looked up in Apple's App Store. Turn this off to show letters instead.")
                 }
 
                 Section {

@@ -613,6 +613,23 @@
         }
       }
     },
+    "App icons from the App Store": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lấy icon app từ App Store"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Symbole aus dem App Store"
+          }
+        }
+      }
+    },
     "App or website": {
       "extractionState": "manual",
       "localizations": {
@@ -2789,6 +2806,23 @@
         }
       }
     },
+    "To show icons, app names (not usage times) are looked up in Apple's App Store. Turn this off to show letters instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để hiện icon, app gửi tên ứng dụng (không gửi thời gian dùng) lên App Store của Apple để tra. Tắt đi thì hiện chữ cái đầu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Symbole werden App-Namen (keine Nutzungszeiten) im App Store von Apple gesucht. Schalte das aus, um stattdessen Buchstaben zu zeigen."
+          }
+        }
+      }
+    },
     "Total": {
       "extractionState": "manual",
       "localizations": {
@@ -3010,19 +3044,19 @@
         }
       }
     },
-    "Your data stays on this iPhone. There is no account, and nothing is sent to a server.": {
+    "Your data stays on this iPhone. There is no account and no server of ours.": {
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dữ liệu chỉ nằm trên iPhone này. Không có tài khoản và không gửi gì lên máy chủ."
+            "value": "Dữ liệu chỉ nằm trên iPhone này. Không có tài khoản, không có máy chủ riêng của app."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Daten bleiben auf diesem iPhone. Es gibt kein Konto, und nichts wird an einen Server gesendet."
+            "value": "Deine Daten bleiben auf diesem iPhone. Es gibt kein Konto und keinen eigenen Server."
           }
         }
       }

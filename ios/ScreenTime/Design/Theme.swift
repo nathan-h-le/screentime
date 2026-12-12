@@ -82,22 +82,6 @@ struct Card<Content: View>: View {
     }
 }
 
-/// Vòng tròn chữ cái đầu, màu theo app (giống cách màn Screen Time hiện trang web).
-struct AppBadge: View {
-    var app: String
-    var color: Color
-    var size: CGFloat = 32
-
-    var body: some View {
-        Text(String(app.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-            .font(.system(size: size * 0.45, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(color.gradient, in: .rect(cornerRadius: size * 0.28, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
 struct DeltaChip: View {
     /// Tỉ lệ thay đổi, ví dụ 0.18 = +18%. Dùng ít hơn là tốt nên giảm hiện màu xanh.
     var ratio: Double
