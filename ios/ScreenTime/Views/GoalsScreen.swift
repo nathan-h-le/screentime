@@ -149,7 +149,9 @@ struct GoalSummaryCard: View {
                     Text("On track").font(.subheadline).foregroundStyle(.secondary)
                     Text("\(Fmt.int(met)) of \(Fmt.int(total)) goal-days met").font(.rounded(.headline))
                     Label("\(Fmt.int(perfectDays)) perfect days", systemImage: "star.fill").font(.footnote)
-                    Label("\(Fmt.int(streak))-day perfect streak", systemImage: "flame.fill").font(.footnote)
+                    if streak >= 2 {
+                        Label("\(Fmt.int(streak))-day perfect streak", systemImage: "flame.fill").font(.footnote)
+                    }
                 }
                 Spacer(minLength: 0)
             }
