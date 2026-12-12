@@ -18,10 +18,16 @@ export function AppIcon({ name }: { name: string }) {
   }, [name]);
   if (info?.kind === 'img' && !broken)
     return <img className="app-icon" src={info.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
-  if (info?.kind === 'emoji') return <span className="app-icon emoji" aria-hidden="true">{info.text}</span>;
+  const first = [...name.trim()][0]?.toUpperCase() ?? '?';
+  if (info?.kind === 'site')
+    return (
+      <span className="app-icon site" aria-hidden="true">
+        {first}
+      </span>
+    );
   return (
     <span className="app-icon letter" aria-hidden="true" style={{ ['--h' as string]: hueOf(name) }}>
-      {[...name.trim()][0]?.toUpperCase() ?? '?'}
+      {first}
     </span>
   );
 }

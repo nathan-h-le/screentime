@@ -423,15 +423,19 @@ td {
   place-items: center;
   object-fit: cover;
   background: var(--line);
+  box-shadow: 0 0 0 0.5px oklch(0 0 0 / 0.12);
   flex: none;
 }
-.app-icon.emoji {
-  font-size: 17px;
-  background: oklch(0.9 0.03 var(--hue));
+.app-icon.site {
+  border-radius: 50%;
+  font-size: 14px;
+  color: #3a3a3c;
+  background: #c7c7cc;
 }
 @media (prefers-color-scheme: dark) {
-  .app-icon.emoji {
-    background: oklch(0.35 0.03 var(--hue));
+  .app-icon.site {
+    color: #2c2c2e;
+    background: #a1a1a6;
   }
 }
 .app-icon.letter {

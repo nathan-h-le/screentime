@@ -1,53 +1,22 @@
 // Tìm icon cho tên app/trang web. Không có máy chủ riêng nên:
-// - Trang web (tên dạng "claude.ai"): favicon qua dịch vụ favicon của Google.
-// - App iOS của Apple/hệ thống: emoji cố định (không có trên App Store hoặc tên không khớp).
+// Mục tiêu: giống màn Screen Time của iPhone.
+// - Trang web (tên dạng "claude.ai"): vòng tròn xám có chữ cái đầu, như iOS.
+// - App hệ thống không có trên App Store (Phone, Camera, Settings...): SVG vẽ lại trong sysIcons.ts.
+// - App của Apple có trên App Store (Weather, Shortcuts...): tra iTunes theo bundle ID.
 // - App khác: tra iTunes Search API (JSONP, không cần CORS), lưu kết quả vào localStorage
 //   khoá `st.icon.<tên>` để mỗi tên chỉ tra một lần. Không tìm thấy thì hiện chữ cái đầu.
 
-export type IconInfo = { kind: 'img'; src: string } | { kind: 'emoji'; text: string } | { kind: 'letter' };
+import { APPLE_BUNDLE, SYSTEM_SVG } from './sysIcons';
 
-const SYSTEM: Record<string, string> = {
-  Web: '🌐',
-  Safari: '🧭',
-  Settings: '⚙️',
-  Phone: '📞',
-  InCallService: '📞',
-  FaceTime: '📹',
-  Camera: '📷',
-  Screenshots: '📸',
-  Photos: '🖼️',
-  Messages: '💬',
-  Chat: '💬',
-  Wallet: '💳',
-  ServicesPaymentAngel: '💳',
-  Clock: '⏰',
-  Weather: '🌤️',
-  Shortcuts: '⚡',
-  'App Store': '🛍️',
-  'User Authentication': '🔐',
-  WebSheet: '🔐',
-  Mail: '✉️',
-  Notes: '📝',
-  Calendar: '📅',
-  Maps: '🗺️',
-  Music: '🎵',
-  Files: '📁',
-  Calculator: '🧮',
-  Reminders: '☑️',
-  Health: '❤️',
-  Contacts: '👤',
-  'Control Center': '🎛️',
-  'Home Screen': '📱',
-  'Lock Screen': '🔒',
-};
+export type IconInfo = { kind: 'img'; src: string } | { kind: 'site' } | { kind: 'letter' };
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 const KEY = 'st.icon.';
 const RETRY_MISS_MS = 7 * 24 * 3600 * 1000;
 
 export function iconNow(name: string): IconInfo | null {
-  if (SYSTEM[name]) return { kind: 'emoji', text: SYSTEM[name] };
-  if (DOMAIN.test(name)) return { kind: 'img', src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(name)}&sz=64` };
+  if (SYSTEM_SVG[name]) return { kind: 'img', src: SYSTEM_SVG[name] };
+  if (DOMAIN.test(name)) return { kind: 'site' };
   const c = readCache(name);
   if (c === undefined) return null; // cần tra
   return c ? { kind: 'img', src: c } : { kind: 'letter' };
@@ -80,6 +49,9 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
+/** Ảnh 100px hơi mờ trên màn Retina, xin bản 128px. */
+const big = (u?: string) => (u ? u.replace(/\/100x100bb\./, '/128x128bb.') : '');
+
 type Hit = { trackName: string; artworkUrl100?: string; artworkUrl512?: string };
 
 /** Chọn kết quả có tên bắt đầu bằng đúng tên app (theo ranh giới từ). */
@@ -90,8 +62,8 @@ export function pickHit(name: string, results: Hit[]): string {
     const m = norm(t);
     return m === n || m.startsWith(n + ' ');
   };
-  const hit = results.find((r) => ok(r.trackName));
-  return hit?.artworkUrl100 ?? '';
+  const hit = results.find((r) => norm(r.trackName) === n) ?? results.find((r) => ok(r.trackName));
+  return big(hit?.artworkUrl100);
 }
 
 let seq = 0;
@@ -136,9 +108,16 @@ export function lookupIcon(name: string): Promise<IconInfo> {
   if (p0) return p0;
   const p = (chain = chain.then(async (): Promise<IconInfo> => {
     try {
-      const q = encodeURIComponent(name);
-      const data = await jsonp(`https://itunes.apple.com/search?term=${q}&entity=software&country=${COUNTRY}&limit=8`);
-      const u = pickHit(name, data.results ?? []);
+      const bundle = APPLE_BUNDLE[name];
+      let u: string;
+      if (bundle) {
+        const data = await jsonp(`https://itunes.apple.com/lookup?bundleId=${bundle}&country=${COUNTRY}`);
+        u = big(data.results?.[0]?.artworkUrl100);
+      } else {
+        const q = encodeURIComponent(name);
+        const data = await jsonp(`https://itunes.apple.com/search?term=${q}&entity=software&country=${COUNTRY}&limit=10`);
+        u = pickHit(name, data.results ?? []);
+      }
       writeCache(name, u);
       await new Promise((r) => setTimeout(r, GAP_MS));
       return u ? { kind: 'img', src: u } : { kind: 'letter' };
