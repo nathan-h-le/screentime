@@ -4,6 +4,7 @@ import { toCSV } from '../lib/csv';
 import { today } from '../lib/dates';
 import { importText, type ImportMessage } from '../lib/importer';
 import { useStore } from '../lib/store';
+import { aliasList, setAlias, useAlias } from '../lib/alias';
 
 export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: ImportMessage | null) => void }) {
   const { realRows, importRows, lastBackup, markBackup, cloud, user, guest, signOut, leaveGuest, lastAuto, shortcutToken } = useStore();
@@ -154,6 +155,8 @@ export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: I
         </section>
       )}
 
+      <RenameCard />
+
       <section className="card">
         <h2 className="card-title">Sao lưu</h2>
         <p className="hint first">
@@ -196,5 +199,77 @@ export function Data({ msg, setMsg }: { msg: ImportMessage | null; setMsg: (m: I
         </p>
       </section>
     </>
+  );
+}
+
+/** Đổi tên hiển thị (chỉ đổi chữ trong app, dữ liệu và CSV giữ tên gốc). */
+function RenameCard() {
+  const { rows } = useStore();
+  const al = useAlias();
+  const apps = (() => {
+    const t = new Map<string, number>();
+    for (const r of rows) t.set(r.app, (t.get(r.app) ?? 0) + r.minutes);
+    return [...t.entries()].sort((a, b) => b[1] - a[1]).map(([a]) => a);
+  })();
+  const [app, setApp] = useState('');
+  const [name, setName] = useState('');
+  const cur = app || apps[0] || '';
+  const list = aliasList();
+  const save = () => {
+    if (!cur) return;
+    setAlias(cur, name || cur);
+    toast(name && name !== cur ? `Đã đổi thành "${name.trim()}"` : 'Đã dùng lại tên gốc');
+    setName('');
+  };
+  return (
+    <section className="card" id="renameCard">
+      <h2 className="card-title">Đổi tên hiển thị</h2>
+      <p className="hint first">Ví dụ đổi "point-habit-71d3f.web.app" thành "Point Habit". Chỉ đổi chữ hiện trong app, file CSV vẫn giữ tên gốc.</p>
+      <select
+        className="field"
+        id="renameApp"
+        aria-label="Chọn app"
+        value={cur}
+        onChange={(e) => {
+          setApp(e.target.value);
+          setName('');
+        }}
+      >
+        {apps.map((a) => (
+          <option key={a} value={a}>
+            {al(a) === a ? a : `${a} → ${al(a)}`}
+          </option>
+        ))}
+      </select>
+      <div className="btns rename-row">
+        <input
+          className="field"
+          id="renameInput"
+          placeholder={al(cur)}
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && save()}
+        />
+        <button className="btn primary" id="renameSave" onClick={save}>
+          Lưu
+        </button>
+      </div>
+      {list.length > 0 && (
+        <ul className="alias-list">
+          {list.map(([k, v]) => (
+            <li key={k}>
+              <span>
+                <b>{v}</b>
+                <span className="soft small"> · {k}</span>
+              </span>
+              <button className="link" onClick={() => setAlias(k, k)}>
+                Bỏ
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

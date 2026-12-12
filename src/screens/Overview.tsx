@@ -5,6 +5,7 @@ import { AwakeWaffle, Donut, MonthHeat, ShareList, StackBars, WeekdayBars } from
 import { addDays, fmtMin, fmtShort, today } from '../lib/dates';
 import { colorMap, pct, pctChange, shift, slicesOf, spanLabel, spanOf, statsOf, type Period, type PeriodStats } from '../lib/period';
 import { useStore } from '../lib/store';
+import { aliasOf } from '../lib/alias';
 
 const PERIODS: Array<[Period, string]> = [
   ['day', 'Ngày'],
@@ -190,7 +191,7 @@ export function Overview({ goTo }: { goTo: (t: 'apps' | 'data') => void }) {
               <div className="hero-top">
                 <AppIcon name={top.app} />
                 <span>
-                  Dùng nhiều nhất: <b>{top.app}</b> · {fmtMin(top.total)} · {pct(top.share)}
+                  Dùng nhiều nhất: <b>{aliasOf(top.app)}</b> · {fmtMin(top.total)} · {pct(top.share)}
                 </span>
               </div>
             )}

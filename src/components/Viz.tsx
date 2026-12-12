@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { ddmm, fmtMin, fmtShort, parseYmd } from '../lib/dates';
 import { monIdx, pct, WD_SHORT_MON, type AppShare, type PeriodStats, type Slice } from '../lib/period';
 import { AppIcon } from './AppIcon';
+import { aliasOf, useAlias } from '../lib/alias';
 
 const col = (slot: number) => `var(--c${slot})`;
 
 /* ---------- Vòng tròn tỉ lệ ---------- */
 export function Donut({ slices, total, centerSub }: { slices: Slice[]; total: number; centerSub: string }) {
   const [sel, setSel] = useState<string | null>(null);
+  const al = useAlias();
+  slices = slices.map((s) => (s.slot ? { ...s, label: al(s.key) } : s));
   const R = 70;
   const C = 2 * Math.PI * R;
   const gap = slices.length > 1 ? 2.5 : 0;
@@ -82,6 +85,7 @@ export function ShareList({
   limit?: number;
 }) {
   const [all, setAll] = useState(false);
+  const al = useAlias();
   const list = all ? apps : apps.slice(0, limit);
   const max = apps[0]?.total || 1;
   return (
@@ -92,7 +96,7 @@ export function ShareList({
             <AppIcon name={a.app} />
             <div className="sl-main">
               <div className="sl-top">
-                <span className="sl-name">{a.app}</span>
+                <span className="sl-name">{al(a.app)}</span>
                 <span className="sl-time">{fmtMin(a.total)}</span>
               </div>
               <div className="sl-bar">
@@ -230,7 +234,7 @@ export function StackBars({
                   {' '}
                   · {dayApps
                     .slice(0, 3)
-                    .map(([a, v]) => `${a} ${pct(v / dTotal)}`)
+                    .map(([a, v]) => `${aliasOf(a)} ${pct(v / dTotal)}`)
                     .join(' · ')}
                 </span>
               )}

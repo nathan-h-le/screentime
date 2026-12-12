@@ -3,9 +3,11 @@ import { RangeSeg } from '../components/RangeSeg';
 import { SampleBanner } from '../components/SampleBanner';
 import type { Summary } from '../lib/stats';
 import { useStore } from '../lib/store';
+import { useAlias } from '../lib/alias';
 
 export function Apps({ s }: { s: Summary | null }) {
   const { app, setApp } = useStore();
+  const al = useAlias();
   const apps = s?.top.map((t) => t.app) ?? [];
   const current = apps.includes(app) ? app : apps[0] ?? '';
   const pick = (a: string) => {
@@ -32,7 +34,9 @@ export function Apps({ s }: { s: Summary | null }) {
             <h2 className="card-title">Xu hướng từng app</h2>
             <select className="field" id="appSelect" aria-label="Chọn app" value={current} onChange={(e) => setApp(e.target.value)}>
               {apps.map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>
+                  {al(a)}
+                </option>
               ))}
             </select>
             {current && (

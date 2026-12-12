@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ddmm, dayLabel, fmtMin, fmtShort } from '../lib/dates';
 import type { AppStat, Summary } from '../lib/stats';
 import { AppIcon } from './AppIcon';
+import { aliasOf, useAlias } from '../lib/alias';
 
 const W = 340;
 const L = 36;
@@ -82,7 +83,7 @@ export function DailyBars({ s }: { s: Summary }) {
             <strong>
               {dayLabel(d)}: {s.hasData.has(d) ? fmtMin(s.totals.get(d)!) : 'chưa có dữ liệu'}
             </strong>
-            {tops.length > 0 && <span className="soft"> · {tops.map(([a, m]) => `${a} ${fmtMin(m)}`).join(' · ')}</span>}
+            {tops.length > 0 && <span className="soft"> · {tops.map(([a, m]) => `${aliasOf(a)} ${fmtMin(m)}`).join(' · ')}</span>}
           </>
         ) : (
           <span className="soft">Chạm vào cột để xem chi tiết.</span>
@@ -94,6 +95,7 @@ export function DailyBars({ s }: { s: Summary }) {
 
 /** Thanh ngang: trung bình phút/ngày của từng app. */
 export function TopList({ top, limit = 10, onPick }: { top: AppStat[]; limit?: number; onPick?: (app: string) => void }) {
+  const al = useAlias();
   const list = top.slice(0, limit);
   const max = list[0]?.avg || 1;
   if (!list.length) return <p className="quiet">Chưa có dữ liệu trong khoảng này.</p>;
@@ -104,7 +106,7 @@ export function TopList({ top, limit = 10, onPick }: { top: AppStat[]; limit?: n
           <button onClick={() => onPick?.(t.app)}>
             <AppIcon name={t.app} />
             <span className="name" title={t.app}>
-              {t.app}
+              {al(t.app)}
             </span>
             <span className="track">
               <span className="fill" style={{ width: `${((t.avg / max) * 100).toFixed(1)}%` }} />
@@ -164,7 +166,7 @@ export function TrendLine({ s, app }: { s: Summary; app: string }) {
       <div className="readout">
         {p ? (
           <strong>
-            {app} · {dayLabel(p.d)}: {p.v === null ? 'chưa có dữ liệu' : fmtMin(p.v)}
+            {aliasOf(app)} · {dayLabel(p.d)}: {p.v === null ? 'chưa có dữ liệu' : fmtMin(p.v)}
           </strong>
         ) : (
           <span className="soft">Trung bình {fmtMin(avg)}/ngày. Chạm vào biểu đồ để xem từng ngày.</span>

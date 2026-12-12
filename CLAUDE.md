@@ -47,6 +47,7 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 | `src/lib/stats.ts` | `summarize`: tổng theo ngày, top app, trung bình, kỳ trước |
 | `src/lib/sample.ts` | Dữ liệu mẫu (chỉ hiển thị khi chưa có dữ liệu, có banner) |
 | `src/lib/icons.ts`, `src/components/AppIcon.tsx` | Icon cạnh tên app, theo kiểu màn Screen Time: trang web → vòng tròn xám chữ cái đầu; app hệ thống không có trên App Store → SVG vẽ lại (`src/lib/sysIcons.ts`); app Apple có trên App Store → iTunes lookup theo bundle ID; app khác → iTunes Search API (JSONP, App Store Đức), lưu `st.icon2.<tên>`; không thấy → chữ cái đầu |
+| `src/lib/alias.ts` | Tên hiển thị ngắn (`aliasOf`, `useAlias`): mặc định cho web app của chủ dự án (nathan-h-le.github.io → ScreenTime, point-habit-71d3f.web.app → Point Habit…), người dùng tự đổi ở tab Dữ liệu, lưu `st.alias`. Chỉ đổi chữ hiển thị; dữ liệu và CSV giữ tên gốc |
 | `src/lib/period.ts` | Ngày/Tuần (bắt đầu thứ hai)/Tháng: `spanOf`, `shift`, `statsOf`, `colorMap` (8 app dùng nhiều nhất từ trước tới nay giữ màu cố định `--c1…--c8`, còn lại `--c0` "Khác") |
 | `src/components/Viz.tsx` | `Donut` (tỉ lệ %), `ShareList` (giờ + %), `StackBars` (cột chồng theo app), `MonthHeat` (lịch nhiệt), `WeekdayBars`, `AwakeWaffle` |
 | `src/components/Charts.tsx` | `DailyBars`, `TopList`, `TrendLine` (SVG vẽ tay, dùng ở tab Ứng dụng) |
