@@ -3,6 +3,7 @@ name: iOS build
 # Kiểm tra app iOS biên dịch được (không ký, không cần tài khoản Apple).
 on:
   push:
+    branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
   pull_request:
     paths: ['ios/**', '.github/workflows/ios.yml']

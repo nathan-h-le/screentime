@@ -338,7 +338,7 @@ struct StackedBarsCard: View {
             }
             .chartXSelection(value: $selected)
             .chartYAxis {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { v in
+                AxisMarks(position: .leading, values: .stride(by: Fmt.axisStep(forMax: max(goal, stats.span.days.map { data.total($0) }.max() ?? 0)))) { v in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(.quaternary)
                     AxisValueLabel { if let m = v.as(Double.self) { Text(Fmt.axis(m)) } }
                 }

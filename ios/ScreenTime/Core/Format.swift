@@ -33,4 +33,15 @@ nonisolated enum Fmt {
     }
 
     static func int(_ n: Int) -> String { n.formatted() }
+
+    /// Bước chia trục phút tròn giờ: 15p, 30p, 1g, 2g, 3g… để nhãn không ra kiểu "3h 20m".
+    static func axisStep(forMax m: Double) -> Double {
+        switch m {
+        case ..<60: return 15
+        case ..<150: return 30
+        case ..<360: return 60
+        case ..<720: return 120
+        default: return 180
+        }
+    }
 }

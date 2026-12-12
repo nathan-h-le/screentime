@@ -184,7 +184,7 @@ struct AppDetailView: View {
                     }
                     .chartXSelection(value: $selected)
                     .chartYAxis {
-                        AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { v in
+                        AxisMarks(position: .leading, values: .stride(by: Fmt.axisStep(forMax: peak?.minutes ?? 0))) { v in
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(.quaternary)
                             AxisValueLabel { if let m = v.as(Double.self) { Text(Fmt.axis(m)) } }
                         }
