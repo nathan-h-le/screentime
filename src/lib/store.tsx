@@ -6,15 +6,17 @@ import {
   signInWithEmailAndPassword,
   signOut as fbSignOut,
 } from 'firebase/auth';
-import { collection, doc, onSnapshot, writeBatch, type Firestore } from 'firebase/firestore';
+import { collection, doc, onSnapshot, setDoc, writeBatch, type Firestore } from 'firebase/firestore';
 import { toast } from '../components/Toast';
 import { auth, configured, db } from './firebase';
 import { localAll, localPut } from './local';
 import { cleanApp, parseCSV } from './csv';
+import type { Goal } from './goals';
+import { tr } from './i18n';
 import { sampleRows } from './sample';
 import type { Range, Row } from './types';
 
-const K = { range: 'st.range', app: 'st.app', guest: 'st.guest', backup: 'st.lastBackup', synced: 'st.synced.', inbox: 'st.inbox.' };
+const K = { goals: 'st.goals', dailyGoal: 'st.dailyGoal', range: 'st.range', app: 'st.app', guest: 'st.guest', backup: 'st.lastBackup', synced: 'st.synced.', inbox: 'st.inbox.' };
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -70,6 +72,13 @@ interface Store {
   lastAuto: { at: string; count: number } | null;
   /** Refresh token để Shortcut tự lấy quyền ghi (null nếu chưa đăng nhập). */
   shortcutToken: () => string | null;
+  /** Mục tiêu theo app (đồng bộ Firestore users/{uid}/meta/settings khi đã đăng nhập). */
+  goals: Goal[];
+  saveGoal: (g: Goal) => void;
+  deleteGoal: (app: string) => void;
+  /** Mục tiêu tổng thời gian mỗi ngày (phút, 0 = tắt). */
+  dailyGoal: number;
+  setDailyGoal: (m: number) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -98,7 +107,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [localRows, setLocalRows] = useState<Row[]>([]);
   const [cloudRows, setCloudRows] = useState<Row[] | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [range, setRangeState] = useState<Range>(() => load<Range>(K.range, '28'));
+  const [range, setRangeState] = useState<Range>(() => {
+    const r = load<string>(K.range, '28');
+    return (['7', '28', '90', 'all'].includes(r) ? r : '28') as Range;
+  });
   const [app, setAppState] = useState<string>(() => load(K.app, ''));
   const [lastBackup, setLastBackup] = useState<number | null>(() => load<number | null>(K.backup, null));
   const [user, setUser] = useState<User | null>(null);
@@ -106,6 +118,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [guest, setGuest] = useState(() => !configured || load(K.guest, false));
   const uid = useRef<string | null>(null);
   const [lastAuto, setLastAuto] = useState<{ at: string; count: number } | null>(null);
+  const [goals, setGoals] = useState<Goal[]>(() => load<Goal[]>(K.goals, []));
+  const [dailyGoal, setDailyGoalState] = useState<number>(() => load<number>(K.dailyGoal, 0));
+  const settingsRef = useRef({ goals, dailyGoal });
+  settingsRef.current = { goals, dailyGoal };
+
+  /** Lưu cài đặt trên máy và (nếu đã đăng nhập) lên users/{uid}/meta/settings. */
+  const persistSettings = useCallback((next: { goals: Goal[]; dailyGoal: number }) => {
+    settingsRef.current = next;
+    setGoals(next.goals);
+    setDailyGoalState(next.dailyGoal);
+    save(K.goals, next.goals);
+    save(K.dailyGoal, next.dailyGoal);
+    if (db && uid.current)
+      setDoc(doc(db, 'users', uid.current, 'meta', 'settings'), { ...next, updatedAt: Date.now() }, { merge: true }).catch((e) =>
+        console.error('Firestore', e),
+      );
+  }, []);
 
   const reloadLocal = useCallback(async () => {
     try {
@@ -153,6 +182,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
       // Shortcut gửi CSV thẳng lên users/{uid}/inbox/shortcut = { csv, at } qua Firestore REST.
       // Mỗi giá trị `at` chỉ nạp một lần (khoá st.inbox.<uid>).
+      // Mục tiêu và mục tiêu ngày: tài khoản thắng; nếu tài khoản chưa có thì đẩy bản trên máy lên.
+      const settingsDoc = doc(store, 'users', u.uid, 'meta', 'settings');
+      const stopSettings = onSnapshot(settingsDoc, (snap) => {
+        if (!snap.exists()) {
+          const cur = settingsRef.current;
+          if (cur.goals.length || cur.dailyGoal)
+            setDoc(settingsDoc, { ...cur, updatedAt: Date.now() }, { merge: true }).catch((e) => console.error('Firestore', e));
+          return;
+        }
+        const d = snap.data() as { goals?: Goal[]; dailyGoal?: number };
+        const next = { goals: Array.isArray(d.goals) ? d.goals : [], dailyGoal: Number(d.dailyGoal) || 0 };
+        settingsRef.current = next;
+        setGoals(next.goals);
+        setDailyGoalState(next.dailyGoal);
+        save(K.goals, next.goals);
+        save(K.dailyGoal, next.dailyGoal);
+      });
       const stopDays = stop;
       const stopInbox = onSnapshot(doc(store, 'users', u.uid, 'inbox', 'shortcut'), (snap) => {
         const d = snap.data() as { csv?: string; at?: string } | undefined;
@@ -173,12 +219,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           save(key, info);
           setLastAuto(info);
           const days = new Set(rows.map((r) => r.date)).size;
-          toast(`Đã nhận ${rows.length} dòng (${days} ngày) từ Shortcut`);
+          toast(tr(`Received ${rows.length} rows (${days} days) from the shortcut`, `Đã nhận ${rows.length} dòng (${days} ngày) từ Shortcut`, `${rows.length} Zeilen (${days} Tage) vom Kurzbefehl erhalten`));
         })();
       });
       stop = () => {
         stopDays?.();
         stopInbox();
+        stopSettings();
       };
       setAuthReady(true);
     });
@@ -238,12 +285,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setGuest(false);
       },
       shortcutToken: () => auth?.currentUser?.refreshToken ?? null,
+      saveGoal: (g: Goal) => {
+        const cur = settingsRef.current;
+        const list = cur.goals.some((x) => x.app === g.app) ? cur.goals.map((x) => (x.app === g.app ? g : x)) : [...cur.goals, g];
+        persistSettings({ ...cur, goals: list });
+      },
+      deleteGoal: (app: string) => {
+        const cur = settingsRef.current;
+        persistSettings({ ...cur, goals: cur.goals.filter((x) => x.app !== app) });
+      },
+      setDailyGoal: (m: number) => persistSettings({ ...settingsRef.current, dailyGoal: Math.max(0, m) }),
     }),
-    [reloadLocal],
+    [reloadLocal, persistSettings],
   );
 
   return (
-    <Ctx.Provider value={{ rows, realRows, isSample, loaded, range, app, lastBackup, user, authReady, guest, cloud: configured, lastAuto, ...api }}>
+    <Ctx.Provider value={{ rows, realRows, isSample, loaded, range, app, lastBackup, user, authReady, guest, cloud: configured, lastAuto, goals, dailyGoal, ...api }}>
       {children}
     </Ctx.Provider>
   );

@@ -471,7 +471,7 @@ td {
   bottom: calc(env(safe-area-inset-bottom) + 14px);
   width: min(424px, calc(100vw - 36px));
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: 6px;
   border-radius: 26px;
   background: var(--card-solid);
@@ -969,6 +969,13 @@ td {
 .wd.top .wd-track span {
   background: var(--c2);
 }
+.wdbars[style] .wd-track span {
+  background: var(--wd);
+  opacity: 0.45;
+}
+.wdbars[style] .wd.top .wd-track span {
+  opacity: 1;
+}
 .wd-l {
   font-size: 12px;
   font-weight: 600;
@@ -1072,4 +1079,515 @@ td {
 .alias-list .link {
   margin: 0;
   flex: none;
+}
+
+/* ---------- Mục tiêu, nhận xét, chi tiết app (theo bản iOS, 2026-12-12) ---------- */
+:root {
+  --ok: #0f8a3c;
+  --over: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ok: #34c46a;
+    --over: #f2994a;
+  }
+}
+.center {
+  text-align: center;
+}
+.btn.danger {
+  margin-top: 18px;
+  color: var(--danger);
+}
+.link.strong {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0;
+}
+.link.strong:disabled {
+  opacity: 0.35;
+}
+.chip.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0 2px;
+  scrollbar-width: none;
+}
+.chips .chip {
+  flex: none;
+}
+
+/* vòng tiến độ */
+.ring {
+  position: relative;
+  flex: none;
+}
+.ring svg {
+  display: block;
+}
+.ring-track {
+  fill: none;
+  stroke: var(--soft);
+}
+.ring-val {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s;
+}
+.ring.good .ring-val {
+  stroke: var(--ok);
+}
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  line-height: 1.05;
+}
+.ring-num {
+  font: 700 22px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.ring-num.small-num {
+  font-size: 17px;
+}
+.ring-sub {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+.hero.has-ring {
+  padding-right: 104px;
+}
+.hero-ring {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  z-index: 1;
+}
+.hero-ring .ring-track {
+  stroke: oklch(1 0 0 / 0.22);
+}
+.hero-ring .ring.under .ring-val {
+  stroke: #fff;
+}
+.hero-ring .ring.over .ring-val {
+  stroke: #ffb27a;
+}
+
+/* nhận xét */
+.insights {
+  display: grid;
+  gap: 10px;
+}
+.insights li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+/* thẻ chỉ số */
+.metrics {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.metrics div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.metrics b {
+  font: 700 18px/1.15 var(--display);
+}
+
+/* tab Mục tiêu */
+.top .chip {
+  align-self: center;
+}
+.section-head {
+  font: 700 21px/1.2 var(--display);
+  margin: 6px 4px -2px;
+}
+.kind-explain {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.kind-explain li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+}
+.sug-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sug {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  text-align: left;
+  font-size: 14px;
+}
+.sug-name,
+.gp-name,
+.ar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.gs-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.gs-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gs-main {
+  font: 700 17px/1.25 var(--display);
+}
+.score-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 64px;
+  margin-top: 14px;
+}
+.score-bars span {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.score-bars i {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--ok);
+  opacity: 0.4;
+}
+.score-bars span.full i {
+  opacity: 1;
+}
+.score-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.goal-rows {
+  display: grid;
+  gap: 12px;
+}
+.gp-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr 26px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.gp-main {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.gp-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.gp-top .small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.gp-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.gp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.gp-row.ok .gp-bar span {
+  background: var(--ok);
+}
+.gp-row.bad .gp-bar span {
+  background: var(--over);
+}
+.gp-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.gp-row.ok .gp-mark {
+  background: var(--ok);
+}
+.gp-row.bad .gp-mark {
+  background: var(--over);
+}
+.goal-card {
+  display: grid;
+  gap: 14px;
+  cursor: pointer;
+}
+.gc-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.gc-head .app-icon {
+  width: 40px;
+  height: 40px;
+}
+.gc-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gc-title b {
+  font: 700 18px/1.2 var(--display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gc-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.gc-rate b {
+  font: 700 26px/1 var(--display);
+}
+.gc-dots {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+}
+.gc-dots span {
+  aspect-ratio: 1;
+  max-width: 22px;
+  justify-self: center;
+  width: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gc-dots .ok {
+  background: var(--ok);
+}
+.gc-dots .bad {
+  background: var(--over);
+  opacity: 0.85;
+}
+
+/* hộp sửa mục tiêu */
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: oklch(0 0 0 / 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet {
+  width: min(460px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--card-solid);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 14px 18px calc(env(safe-area-inset-bottom) + 24px);
+  box-shadow: 0 -10px 40px -10px #0006;
+}
+.sheet-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.sheet-bar .link:first-child {
+  justify-self: start;
+  padding: 0;
+  text-decoration: none;
+}
+.sheet-bar .link.strong {
+  justify-self: end;
+}
+.sheet .seg {
+  margin-top: 0;
+}
+.fixed-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+}
+.match-list {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.match {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  text-align: left;
+}
+.match:hover,
+.match:focus-visible {
+  background: var(--soft);
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+.stepper-val {
+  text-align: center;
+  font: 700 22px/1.1 var(--display);
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+/* tab Ứng dụng */
+.field.search {
+  min-height: 44px;
+}
+.app-rows {
+  display: grid;
+  gap: 10px;
+}
+.app-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px 1fr 84px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.app-row .app-icon {
+  width: 40px;
+  height: 40px;
+}
+.ar-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.spark-area {
+  fill: currentColor;
+  opacity: 0.15;
+}
+.back {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 4px 4px 0;
+  font-size: 16px;
+}
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
+}
+.detail-head .page-title {
+  overflow-wrap: anywhere;
+}
+.big-icon .app-icon {
+  width: 56px;
+  height: 56px;
+  font-size: 26px;
+}
+.peak-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.peak-card div {
+  display: flex;
+  flex-direction: column;
+}
+.peak-card b {
+  font: 700 18px/1.2 var(--display);
+}
+.peak-icon {
+  font-size: 28px;
+}
+.chart .trend.tinted {
+  stroke: currentColor;
+}
+.chart .goalline line {
+  stroke: var(--ok);
+  stroke-width: 1.5;
+}
+.chart .goalline.limit line {
+  stroke: var(--over);
+}
+.chart[style] .dot {
+  fill: currentColor;
+}
+
+.wd-v {
+  white-space: nowrap;
+  font-size: 10.5px;
 }

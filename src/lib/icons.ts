@@ -6,18 +6,37 @@
 // - App khác: tra iTunes Search API (JSONP, không cần CORS), lưu kết quả vào localStorage
 //   khoá `st.icon.<tên>` để mỗi tên chỉ tra một lần. Không tìm thấy thì hiện chữ cái đầu.
 
+import { APP_CATALOG } from './appCatalog';
 import { APPLE_BUNDLE, SYSTEM_SVG } from './sysIcons';
 
 export type IconInfo = { kind: 'img'; src: string } | { kind: 'site' } | { kind: 'letter' };
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
-// v2: đổi cách khớp tên (2026-12-12), bỏ kết quả cũ để tra lại các app từng không thấy.
-const KEY = 'st.icon2.';
+// v3 (2026-12-12): thêm danh sách tên → bundle ID của bản iOS (appCatalog.ts), tra lại để lấy đúng icon.
+const KEY = 'st.icon3.';
+/** Người dùng có thể tắt việc gửi tên app tới App Store (tab Dữ liệu), khi đó chỉ hiện chữ cái đầu. */
+const OFF_KEY = 'st.iconsOff';
+export function iconsEnabled(): boolean {
+  try {
+    return localStorage.getItem(OFF_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
+export function setIconsEnabled(on: boolean) {
+  try {
+    if (on) localStorage.removeItem(OFF_KEY);
+    else localStorage.setItem(OFF_KEY, '1');
+  } catch {
+    /* bỏ qua */
+  }
+}
 const RETRY_MISS_MS = 7 * 24 * 3600 * 1000;
 
 export function iconNow(name: string): IconInfo | null {
   if (SYSTEM_SVG[name]) return { kind: 'img', src: SYSTEM_SVG[name] };
   if (DOMAIN.test(name)) return { kind: 'site' };
+  if (!iconsEnabled()) return { kind: 'letter' };
   const c = readCache(name);
   if (c === undefined) return null; // cần tra
   return c ? { kind: 'img', src: c } : { kind: 'letter' };
@@ -115,12 +134,13 @@ export function lookupIcon(name: string): Promise<IconInfo> {
   if (p0) return p0;
   const p = (chain = chain.then(async (): Promise<IconInfo> => {
     try {
-      const bundle = APPLE_BUNDLE[name];
-      let u: string;
+      const bundle = APPLE_BUNDLE[name] ?? APP_CATALOG[name];
+      let u = '';
       if (bundle) {
-        const data = await jsonp(`https://itunes.apple.com/lookup?bundleId=${bundle}&country=${COUNTRY}`);
+        const data = await jsonp(`https://itunes.apple.com/lookup?bundleId=${encodeURIComponent(bundle)}&country=${COUNTRY}`);
         u = big(data.results?.[0]?.artworkUrl100);
-      } else {
+      }
+      if (!u) {
         const q = encodeURIComponent(name);
         const data = await jsonp(`https://itunes.apple.com/search?term=${q}&entity=software&country=${COUNTRY}&limit=10`);
         u = pickHit(name, data.results ?? []);
