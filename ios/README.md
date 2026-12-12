@@ -12,7 +12,7 @@ Bản app iPhone của ScreenTime. Dữ liệu lấy từ tác vụ Screen Time 
 | --- | --- |
 | `ScreenTime/Core/` | Phần lõi chỉ dùng Foundation: đọc mục "Facebook (1h 40m)" (`ActivityParser`), CSV, thống kê (`Dataset`, `Span`, `Insights`), dữ liệu mẫu. `Store.swift` là SwiftData. |
 | `ScreenTime/Core/Goals.swift` | Mục tiêu theo app: `limit` (app xấu, dùng ≤ ngưỡng là đạt) và `target` (app tốt, dùng ≥ ngưỡng là đạt); tỉ lệ đạt, chuỗi, điểm ngày. Ngày không có dữ liệu không tính. |
-| `ScreenTime/Core/IconMatch.swift`, `Design/AppIcons.swift` | Icon app như màn Screen Time: trang web → vòng tròn xám chữ cái; app hệ thống không có trên App Store → SF Symbol; app Apple → iTunes lookup theo bundle ID; app khác → iTunes Search API (App Store theo vùng của máy), lưu ảnh trong Caches, mỗi tên tra một lần; tắt được ở tab Dữ liệu. |
+| `ScreenTime/Core/IconMatch.swift`, `Design/AppIcons.swift` | Icon app như màn Screen Time: trang web → vòng tròn xám chữ cái; app hệ thống không có trên App Store → SF Symbol; app có trong `Core/AppCatalog.swift` (506 tên app phổ biến VN/US/DE → bundle ID, không kèm ảnh) → iTunes lookup theo bundle ID; còn lại → iTunes Search API (App Store theo vùng của máy), lưu ảnh trong Caches, mỗi tên tra một lần; tắt được ở tab Dữ liệu. |
 | `ScreenTime/Intents/` | Action cho Phím tắt: "Save to ScreenTime" (nhận thẳng kết quả của tác vụ Screen Time), "Import CSV into ScreenTime", "Latest Screen Time summary". |
 | `ScreenTime/Views/` | 4 tab Tổng quan / Ứng dụng / Mục tiêu / Dữ liệu, màn cài phím tắt, màn giới thiệu. |
 | `ScreenTime/App/AppConfig.swift` | Link iCloud của shortcut dựng sẵn (điền khi có) và câu lệnh AI cho Phím tắt. |

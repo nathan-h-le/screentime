@@ -96,3 +96,10 @@ do {
     check(IconMatch.searchURL("Mein dm")?.absoluteString.contains("term=Mein%20dm") == true, "url")
     print(fails == 0 ? "ICONS PASSED" : "\(fails) FAILED")
 }
+
+do {
+    check(AppCatalog.bundle(for: "Zalo") == "vn.com.vng.zingalo" && AppCatalog.bundle(for: "whatsapp") == "net.whatsapp.WhatsApp", "catalog")
+    check(AppCatalog.bundle(for: "Notes") == "com.apple.mobilenotes" && AppCatalog.bundle(for: "Cốc Cốc") == "com.coccoc.browser", "catalog apple + dấu")
+    check(AppCatalog.bundles.count > 400, "catalog size \(AppCatalog.bundles.count)")
+    print(fails == 0 ? "CATALOG PASSED" : "\(fails) FAILED")
+}

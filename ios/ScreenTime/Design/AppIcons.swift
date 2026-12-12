@@ -61,16 +61,14 @@ final class IconCache {
     }
 
     private func fetch(_ app: String) async {
-        let url = IconMatch.bundles[app].flatMap { IconMatch.lookupURL(bundle: $0) } ?? IconMatch.searchURL(app)
-        guard let url else { return }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let res = try JSONDecoder().decode(Response.self, from: data)
-            let art: String?
-            if IconMatch.bundles[app] != nil {
-                art = IconMatch.bigger(res.results.first?.artworkUrl100)
-            } else {
-                art = IconMatch.pick(app, res.results.map { ($0.trackName, $0.artworkUrl100) })
+            // 1) Có trong danh sách sẵn: tra theo bundle ID (chính xác). 2) Không có hoặc mã sai: tìm theo tên.
+            var art: String?
+            if let bundle = AppCatalog.bundle(for: app), let url = IconMatch.lookupURL(bundle: bundle) {
+                art = IconMatch.bigger(try await search(url).first?.artworkUrl100)
+            }
+            if art == nil, let url = IconMatch.searchURL(app) {
+                art = IconMatch.pick(app, try await search(url).map { ($0.trackName, $0.artworkUrl100) })
             }
             guard let art, let artURL = URL(string: art) else {
                 remember(app, found: false)
@@ -84,6 +82,11 @@ final class IconCache {
         } catch {
             // Lỗi mạng: không ghi nhớ, lần sau thử lại.
         }
+    }
+
+    private func search(_ url: URL) async throws -> [Response.Hit] {
+        let (data, _) = try await URLSession.shared.data(from: url)
+        return try JSONDecoder().decode(Response.self, from: data).results
     }
 
     private func remember(_ app: String, found: Bool) {
