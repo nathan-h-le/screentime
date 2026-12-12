@@ -70,6 +70,11 @@ jobs:
           shot vi vi_VN light apps
           shot de de_DE dark data
           ls -la shots
+          # In bản thu nhỏ ra log để xem được cả khi không tải được artifact
+          for f in shots/*.png; do
+            sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out /tmp/s.jpg >/dev/null
+            echo "=== SHOT $(basename "$f" .png)"; base64 -i /tmp/s.jpg | tr -d '\n'; echo; echo "=== END"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
