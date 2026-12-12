@@ -400,7 +400,7 @@ td {
 .toplist li button {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  grid-template-columns: 28px minmax(80px, 36%) 1fr auto;
   align-items: center;
   gap: 10px;
   padding: 6px 0;
@@ -409,8 +409,37 @@ td {
 }
 .toplist .name {
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+}
+.app-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 22%;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  background: var(--line);
+  flex: none;
+}
+.app-icon.emoji {
+  font-size: 17px;
+  background: oklch(0.9 0.03 var(--hue));
+}
+@media (prefers-color-scheme: dark) {
+  .app-icon.emoji {
+    background: oklch(0.35 0.03 var(--hue));
+  }
+}
+.app-icon.letter {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  background: oklch(0.62 0.12 var(--h));
 }
 .toplist .track {
   display: block;

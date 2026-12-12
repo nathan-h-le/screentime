@@ -46,6 +46,7 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 | `src/lib/store.tsx` | Trạng thái app, đăng nhập, đồng bộ Firestore |
 | `src/lib/stats.ts` | `summarize`: tổng theo ngày, top app, trung bình, kỳ trước |
 | `src/lib/sample.ts` | Dữ liệu mẫu (chỉ hiển thị khi chưa có dữ liệu, có banner) |
+| `src/lib/icons.ts`, `src/components/AppIcon.tsx` | Icon cạnh tên app: trang web → favicon Google; app hệ thống → emoji; app khác → iTunes Search API (JSONP, App Store Đức), lưu `st.icon.<tên>`; không thấy → chữ cái đầu |
 | `src/components/Charts.tsx` | `DailyBars`, `TopList`, `TrendLine` (SVG vẽ tay) |
 | `src/screens/` | `Overview` (Tổng quan), `Apps` (Ứng dụng), `Data` (Dữ liệu), `Auth` |
 

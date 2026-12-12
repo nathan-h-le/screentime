@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ddmm, dayLabel, fmtMin, fmtShort } from '../lib/dates';
 import type { AppStat, Summary } from '../lib/stats';
+import { AppIcon } from './AppIcon';
 
 const W = 340;
 const L = 36;
@@ -101,6 +102,7 @@ export function TopList({ top, limit = 10, onPick }: { top: AppStat[]; limit?: n
       {list.map((t) => (
         <li key={t.app}>
           <button onClick={() => onPick?.(t.app)}>
+            <AppIcon name={t.app} />
             <span className="name" title={t.app}>
               {t.app}
             </span>
