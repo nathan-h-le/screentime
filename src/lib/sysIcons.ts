@@ -97,7 +97,7 @@ export const SYSTEM_SVG: Record<string, string> = {
   WebSheet: PLACEHOLDER,
 };
 
-// App của Apple có trên App Store: tra thẳng theo bundle ID cho chắc (tìm theo tên dễ ra app khác).
+// App có trên App Store tra thẳng theo bundle ID cho chắc (tìm theo tên dễ ra app khác).
 export const APPLE_BUNDLE: Record<string, string> = {
   Weather: 'com.apple.weather',
   Clock: 'com.apple.mobiletimer',
@@ -124,4 +124,6 @@ export const APPLE_BUNDLE: Record<string, string> = {
   TV: 'com.apple.tv',
   Fitness: 'com.apple.Fitness',
   Tips: 'com.apple.tips',
+  // Không phải của Apple nhưng tên hiển thị khác tên trên App Store.
+  Chrome: 'com.google.chrome.ios',
 };

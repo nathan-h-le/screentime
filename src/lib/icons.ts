@@ -11,7 +11,8 @@ import { APPLE_BUNDLE, SYSTEM_SVG } from './sysIcons';
 export type IconInfo = { kind: 'img'; src: string } | { kind: 'site' } | { kind: 'letter' };
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
-const KEY = 'st.icon.';
+// v2: đổi cách khớp tên (2026-12-12), bỏ kết quả cũ để tra lại các app từng không thấy.
+const KEY = 'st.icon2.';
 const RETRY_MISS_MS = 7 * 24 * 3600 * 1000;
 
 export function iconNow(name: string): IconInfo | null {
@@ -62,7 +63,13 @@ export function pickHit(name: string, results: Hit[]): string {
     const m = norm(t);
     return m === n || m.startsWith(n + ' ');
   };
-  const hit = results.find((r) => norm(r.trackName) === n) ?? results.find((r) => ok(r.trackName));
+  // Tên trên App Store hay có thêm hãng ở đầu: "Google Chrome", "Microsoft OneDrive".
+  const word = (t: string) => {
+    const m = ` ${norm(t)} `;
+    return m.includes(` ${n} `);
+  };
+  const hit =
+    results.find((r) => norm(r.trackName) === n) ?? results.find((r) => ok(r.trackName)) ?? results.find((r) => word(r.trackName));
   return big(hit?.artworkUrl100);
 }
 
