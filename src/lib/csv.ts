@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 import type { Row } from './types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -16,25 +17,58 @@ export function normDate(s: string): string | null {
   return `${y}-${pad(mo)}-${pad(d)}`;
 }
 
-const DUR =
-  /^(?:(\d+(?:[.,]\d+)?)\s*(?:h|hr|hrs|hours?|giờ|g)\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minutes?|phút|p)\s*)?(?:(\d+)\s*(?:s|sec|secs|giây))?$/i;
+// Ký tự vô hình mà iOS hay chèn quanh số liệu (bidi isolate, zero-width…)
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 
-/** Số phút: 12, 12.5, 1:05, 1:05:30, "1h 47m", "1 giờ 5 phút", "58m", "30s". */
+/** Đơn vị → số phút của 1 đơn vị (Anh, Việt, Đức và vài thứ tiếng khác, giống bản iOS). */
+function unitFactor(raw: string): number | null {
+  const u = raw.toLowerCase().replace(/^[.\s]+|[.\s]+$/g, '');
+  if (['h', 'hr', 'hrs', 'hour', 'hours', 'std', 'stunde', 'stunden', 'giờ', 'g', 't', 'tim', 'timer', 'uur', 'heure', 'heures', 'ore', 'ora', 'horas', 'hora'].includes(u))
+    return 60;
+  if (['m', 'min', 'mins', 'minute', 'minutes', 'minuten', 'phút', 'p', 'minuti', 'minutos', 'minuto'].includes(u)) return 1;
+  if (['s', 'sec', 'secs', 'second', 'seconds', 'sek', 'sekunde', 'sekunden', 'giây', 'seg', 'secondes', 'secondi', 'segundos'].includes(u)) return 1 / 60;
+  return null;
+}
+
+/** Thời lượng dạng chữ: "1h 47m", "1 Std., 40 Min.", "1 giờ 5 phút", "45 Sek.", "58m". Trả về null nếu không đọc được. */
+export function parseDuration(input: string): number | null {
+  const s = String(input ?? '').replace(INVISIBLE, '').replace(/[\u00A0\u202F\s]+/g, ' ').trim();
+  if (!s) return null;
+  const re = /(\d+(?:[.,]\d+)?)\s*([a-zà-ỹ.]+)/giy;
+  const sep = /^(?:[\s,;]+|\s*(?:và|and|und|et|e|y)\s+)*/i;
+  let i = 0;
+  let total = 0;
+  let found = false;
+  const skip = () => {
+    const m = sep.exec(s.slice(i));
+    if (m) i += m[0].length;
+  };
+  skip();
+  while (i < s.length) {
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m) return null;
+    const f = unitFactor(m[2]);
+    if (f === null) return null;
+    total += Number(m[1].replace(',', '.')) * f;
+    found = true;
+    i = re.lastIndex;
+    skip();
+  }
+  return found ? total : null;
+}
+
+/** Số phút: 12, 12.5, 1:05, 1:05:30, "1h 47m", "1 giờ 5 phút", "1 Std., 40 Min.", "58m", "30s". */
 export function normMinutes(s: string, delim = ','): number | null {
-  const raw = s.trim();
+  const raw = s.replace(INVISIBLE, '').trim();
   if (/^\d+:\d{1,2}(:\d{1,2})?$/.test(raw)) {
     const p = raw.split(':').map(Number);
     return p.length === 2 ? p[0] * 60 + p[1] : p[0] * 60 + p[1] + p[2] / 60;
   }
-  const u = DUR.exec(raw);
-  if (u && (u[1] || u[2] || u[3])) {
-    const n = (x?: string) => (x ? Number(x.replace(',', '.')) : 0);
-    return n(u[1]) * 60 + n(u[2]) + n(u[3]) / 60;
-  }
   let t = raw;
   if (delim === ';') t = t.replace(',', '.'); // CSV kiểu Excel tiếng Việt: 12,5
-  if (!/^\d+(\.\d+)?$/.test(t)) return null;
-  return Number(t);
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
+  return parseDuration(raw);
 }
 
 interface RawRow {
@@ -99,6 +133,8 @@ export interface ParseResult {
   rows: Row[];
   errors: ParseError[];
   duplicates: number;
+  /** Dòng 0 phút: bỏ qua, không lưu (giống bản iOS). */
+  zeros: number;
   delimiter: string;
 }
 
@@ -126,27 +162,29 @@ export function parseCSV(input: string): ParseResult {
   const map = new Map<string, Row>();
   const errors: ParseError[] = [];
   let duplicates = 0;
+  let zeros = 0;
   const need = Math.max(col.date, col.app, col.minutes) + 1;
   for (let i = start; i < raw.length; i++) {
     const { cells, line } = raw[i];
     const text = cells.join(delim);
     if (cells.length < need) {
-      errors.push({ line, reason: 'thiếu cột', text });
+      errors.push({ line, reason: tr('missing columns', 'thiếu cột', 'Spalten fehlen'), text });
       continue;
     }
     const date = normDate(cells[col.date]);
     const app = cleanApp(cells[col.app]);
     const minutes = normMinutes(cells[col.minutes], delim);
-    if (!date) errors.push({ line, reason: 'ngày không hợp lệ', text });
-    else if (!app) errors.push({ line, reason: 'thiếu tên app', text });
-    else if (minutes === null || !isFinite(minutes)) errors.push({ line, reason: 'số phút không hợp lệ', text });
+    if (!date) errors.push({ line, reason: tr('invalid date', 'ngày không hợp lệ', 'ungültiges Datum'), text });
+    else if (!app) errors.push({ line, reason: tr('missing app name', 'thiếu tên app', 'App-Name fehlt'), text });
+    else if (minutes === null || !isFinite(minutes)) errors.push({ line, reason: tr('invalid minutes', 'số phút không hợp lệ', 'ungültige Minuten'), text });
+    else if (!(minutes > 0)) zeros++;
     else {
       const key = date + '\u0000' + app;
       if (map.has(key)) duplicates++;
       map.set(key, { date, app, minutes: Math.round(minutes * 100) / 100 });
     }
   }
-  return { rows: [...map.values()], errors, duplicates, delimiter: delim };
+  return { rows: [...map.values()], errors, duplicates, zeros, delimiter: delim };
 }
 
 export function toCSV(rows: Row[]): string {
@@ -174,14 +212,10 @@ export function decodeBase64Payload(p: string): string {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-// Ký tự vô hình mà iOS hay chèn quanh số liệu (bidi isolate, zero-width…)
-const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
-const DURATION = /^(?:\d+(?:[.,]\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|g|giờ|p|phút|giây)\s*)+$/i;
-
 /** Chuẩn hoá tên app. Shortcuts có thể trả về "Facebook (1h 40m)": bỏ phần thời lượng trong ngoặc ở cuối. */
 export function cleanApp(name: string): string {
   let s = String(name ?? '').replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
   const m = s.match(/^(.*?)\s*\(([^()]*)\)$/);
-  if (m && m[1] && DURATION.test(m[2].trim())) s = m[1].trim();
+  if (m && m[1] && parseDuration(m[2]) !== null) s = m[1].trim();
   return s;
 }

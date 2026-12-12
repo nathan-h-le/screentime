@@ -1,6 +1,9 @@
 // Thống kê theo Ngày / Tuần / Tháng cho màn Tổng quan.
-import { addDays, parseYmd, ymd } from './dates';
+import { addDays, monIdx, monthLabel, parseYmd, WD_LONG, ymd } from './dates';
+import { lang, tr } from './i18n';
 import type { Row } from './types';
+
+export { monIdx, WD_SHORT_MON } from './dates';
 
 export type Period = 'day' | 'week' | 'month';
 
@@ -10,12 +13,6 @@ export interface Span {
   days: string[];
 }
 
-const MONTHS = ['tháng 1', 'tháng 2', 'tháng 3', 'tháng 4', 'tháng 5', 'tháng 6', 'tháng 7', 'tháng 8', 'tháng 9', 'tháng 10', 'tháng 11', 'tháng 12'];
-const WD_LONG = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-export const WD_SHORT_MON = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-/** Thứ trong tuần, tuần bắt đầu thứ hai: 0 = T2 … 6 = CN. */
-export const monIdx = (d: string) => (parseYmd(d).getDay() + 6) % 7;
 
 export function spanOf(p: Period, anchor: string): Span {
   let start = anchor;
@@ -45,15 +42,16 @@ export function shift(p: Period, anchor: string, dir: 1 | -1): string {
 
 export function spanLabel(p: Period, s: Span, latest: string): string {
   const a = parseYmd(s.start);
+  const dm = (d: Date) => (lang === 'en' ? `${d.getMonth() + 1}/${d.getDate()}` : lang === 'de' ? `${d.getDate()}.${d.getMonth() + 1}.` : `${d.getDate()}/${d.getMonth() + 1}`);
   if (p === 'day') {
-    const wd = s.start === latest ? `${WD_LONG[a.getDay()]} (mới nhất)` : WD_LONG[a.getDay()];
-    return `${wd}, ${a.getDate()}/${a.getMonth() + 1}`;
+    const wd = s.start === latest ? `${WD_LONG[a.getDay()]} (${tr('latest', 'mới nhất', 'neueste')})` : WD_LONG[a.getDay()];
+    return `${wd}, ${dm(a)}`;
   }
   if (p === 'week') {
     const b = parseYmd(s.end);
-    return `${a.getDate()}/${a.getMonth() + 1} – ${b.getDate()}/${b.getMonth() + 1}/${b.getFullYear()}`;
+    return `${dm(a)} – ${dm(b)}${lang === 'de' ? '' : '/'}${b.getFullYear()}`;
   }
-  return `${MONTHS[a.getMonth()][0].toUpperCase()}${MONTHS[a.getMonth()].slice(1)} ${a.getFullYear()}`;
+  return monthLabel(s.start);
 }
 
 export interface AppShare {
@@ -80,7 +78,7 @@ export function statsOf(rows: Row[], span: Span): PeriodStats {
   const perApp = new Map<string, { total: number; days: number }>();
   let total = 0;
   for (const r of rows) {
-    if (r.date < span.start || r.date > span.end) continue;
+    if (r.date < span.start || r.date > span.end || !(r.minutes > 0)) continue;
     if (!byDay.has(r.date)) byDay.set(r.date, new Map());
     byDay.get(r.date)!.set(r.app, r.minutes);
     dayTotal.set(r.date, (dayTotal.get(r.date) ?? 0) + r.minutes);
@@ -127,7 +125,7 @@ export function slicesOf(apps: AppShare[], colors: Map<string, number>, max = 6)
       restShare += a.share;
     }
   }
-  if (rest > 0) out.push({ key: '__other', label: 'Khác', value: rest, share: restShare, slot: 0 });
+  if (rest > 0) out.push({ key: '__other', label: tr('Other', 'Khác', 'Andere'), value: rest, share: restShare, slot: 0 });
   return out;
 }
 

@@ -4,6 +4,9 @@ import { ddmm, fmtMin, fmtShort, parseYmd } from '../lib/dates';
 import { monIdx, pct, WD_SHORT_MON, type AppShare, type PeriodStats, type Slice } from '../lib/period';
 import { AppIcon } from './AppIcon';
 import { aliasOf, useAlias } from '../lib/alias';
+import { tr } from '../lib/i18n';
+
+const NODATA = (): string => tr('no data yet', 'chưa có dữ liệu', 'noch keine Daten');
 
 const col = (slot: number) => `var(--c${slot})`;
 
@@ -19,7 +22,7 @@ export function Donut({ slices, total, centerSub }: { slices: Slice[]; total: nu
   const cur = slices.find((s) => s.key === sel) ?? null;
   return (
     <div className="donut-wrap">
-      <svg viewBox="0 0 180 180" className="donut" role="img" aria-label="Tỉ lệ thời gian theo app">
+      <svg viewBox="0 0 180 180" className="donut" role="img" aria-label={tr('Share of time per app', 'Tỉ lệ thời gian theo app', 'Zeitanteil pro App')}>
         <circle cx="90" cy="90" r={R} className="donut-track" />
         {slices.map((s) => {
           const len = Math.max(0, s.share * C - gap);
@@ -53,7 +56,7 @@ export function Donut({ slices, total, centerSub }: { slices: Slice[]; total: nu
           <>
             <span className="dc-label">{centerSub}</span>
             <span className="dc-value">{fmtShort(total)}</span>
-            <span className="dc-sub">chạm để xem %</span>
+            <span className="dc-sub">{tr('tap to see %', 'chạm để xem %', 'tippen für %')}</span>
           </>
         )}
       </div>
@@ -103,8 +106,8 @@ export function ShareList({
                 <span style={{ width: `${Math.max(1.5, (a.total / max) * 100)}%`, background: col(colors.get(a.app) ?? 0) }} />
               </div>
               <div className="sl-sub">
-                <span>{pct(a.share)} tổng thời gian</span>
-                {perDay && perDay > 1 ? <span>TB {fmtShort(a.total / perDay)}/ngày</span> : null}
+                <span>{tr(`${pct(a.share)} of total`, `${pct(a.share)} tổng thời gian`, `${pct(a.share)} der Gesamtzeit`)}</span>
+                {perDay && perDay > 1 ? <span>{tr(`Avg ${fmtShort(a.total / perDay)}/day`, `TB ${fmtShort(a.total / perDay)}/ngày`, `Ø ${fmtShort(a.total / perDay)}/Tag`)}</span> : null}
               </div>
             </div>
           </li>
@@ -112,7 +115,7 @@ export function ShareList({
       </ul>
       {apps.length > limit && (
         <button className="link" onClick={() => setAll(!all)}>
-          {all ? 'Thu gọn' : `Xem tất cả ${apps.length} app`}
+          {all ? tr('Show less', 'Thu gọn', 'Weniger') : tr(`Show all ${apps.length} apps`, `Xem tất cả ${apps.length} app`, `Alle ${apps.length} Apps zeigen`)}
         </button>
       )}
     </>
@@ -135,17 +138,19 @@ export function StackBars({
   colors,
   onOpenDay,
   avgLine,
+  goalLine,
 }: {
   st: PeriodStats;
   colors: Map<string, number>;
   onOpenDay: (d: string) => void;
   avgLine?: number;
+  goalLine?: number;
 }) {
   const [sel, setSel] = useState<number | null>(null);
   const days = st.span.days;
   const n = days.length;
   const H = 160;
-  const max = niceMax(Math.max(0, ...days.map((d) => st.dayTotal.get(d) ?? 0)));
+  const max = niceMax(Math.max(0, goalLine ?? 0, ...days.map((d) => st.dayTotal.get(d) ?? 0)));
   const slot = (W - L) / n;
   const bw = Math.max(3, Math.min(30, slot - (n > 10 ? 2 : 8)));
   const y = (v: number) => T + H - (H * v) / max;
@@ -154,7 +159,7 @@ export function StackBars({
   const dTotal = d ? st.dayTotal.get(d) ?? 0 : 0;
   return (
     <>
-      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label="Thời gian mỗi ngày, chia theo app">
+      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label={tr('Time per day, split by app', 'Thời gian mỗi ngày, chia theo app', 'Zeit pro Tag, nach App')}>
         {[0, 1, 2, 3, 4].map((i) => {
           const yy = T + H - (H * i) / 4;
           return (
@@ -208,7 +213,7 @@ export function StackBars({
                 </text>
               )}
               <rect className="hit" x={L + i * slot} y={T} width={slot} height={H + B} onClick={() => setSel(sel === i ? null : i)}>
-                <title>{`${ddmm(day)}: ${m ? fmtMin(tot) : 'chưa có dữ liệu'}`}</title>
+                <title>{`${ddmm(day)}: ${m ? fmtMin(tot) : NODATA()}`}</title>
               </rect>
             </g>
           );
@@ -217,7 +222,15 @@ export function StackBars({
           <g className="avgline">
             <line x1={L} x2={W} y1={y(avgLine)} y2={y(avgLine)} />
             <text x={W} y={y(avgLine) - 4} textAnchor="end" className="chart-label">
-              TB {fmtShort(avgLine)}
+              {tr('Avg', 'TB', 'Ø')} {fmtShort(avgLine)}
+            </text>
+          </g>
+        ) : null}
+        {goalLine ? (
+          <g className="goalline">
+            <line x1={L} x2={W} y1={y(goalLine)} y2={y(goalLine)} />
+            <text x={L + 4} y={y(goalLine) - 4} className="chart-label">
+              {tr('Goal', 'Mục tiêu', 'Ziel')} {fmtShort(goalLine)}
             </text>
           </g>
         ) : null}
@@ -227,7 +240,7 @@ export function StackBars({
           <div className="ro-day">
             <div>
               <strong>
-                {WD_SHORT_MON[monIdx(d)]} {ddmm(d)}: {st.byDay.has(d) ? fmtMin(dTotal) : 'chưa có dữ liệu'}
+                {WD_SHORT_MON[monIdx(d)]} {ddmm(d)}: {st.byDay.has(d) ? fmtMin(dTotal) : NODATA()}
               </strong>
               {dayApps.length > 0 && (
                 <span className="soft">
@@ -241,12 +254,12 @@ export function StackBars({
             </div>
             {st.byDay.has(d) && (
               <button className="chip" onClick={() => onOpenDay(d)}>
-                Xem ngày này →
+                {tr('Open this day →', 'Xem ngày này →', 'Diesen Tag öffnen →')}
               </button>
             )}
           </div>
         ) : (
-          <span className="soft">Chạm vào cột để xem từng ngày.</span>
+          <span className="soft">{tr('Tap a bar to see that day.', 'Chạm vào cột để xem từng ngày.', 'Tippe auf einen Balken für den Tag.')}</span>
         )}
       </div>
     </>
@@ -281,7 +294,7 @@ export function MonthHeat({ st, onOpenDay, latest }: { st: PeriodStats; onOpenDa
               className={`heat-cell${has ? ` l${level(v)}` : future ? ' future' : ' empty'}`}
               disabled={!has}
               onClick={() => onOpenDay(d)}
-              title={`${ddmm(d)}: ${has ? fmtMin(v) : 'chưa có dữ liệu'}`}
+              title={`${ddmm(d)}: ${has ? fmtMin(v) : NODATA()}`}
             >
               <span className="hd">{parseYmd(d).getDate()}</span>
               {has && <span className="hv">{fmtShort(v)}</span>}
@@ -290,34 +303,28 @@ export function MonthHeat({ st, onOpenDay, latest }: { st: PeriodStats; onOpenDa
         })}
       </div>
       <div className="heat-legend">
-        <span>Ít</span>
+        <span>{tr('Less', 'Ít', 'Wenig')}</span>
         {[1, 2, 3, 4, 5].map((l) => (
           <i key={l} className={`heat-cell l${l}`} />
         ))}
-        <span>Nhiều</span>
-        <span className="soft">· chạm ô để xem ngày</span>
+        <span>{tr('More', 'Nhiều', 'Viel')}</span>
+        <span className="soft">· {tr('tap a day to open it', 'chạm ô để xem ngày', 'Tag antippen zum Öffnen')}</span>
       </div>
     </>
   );
 }
 
 /* ---------- Trung bình theo thứ trong tuần ---------- */
-export function WeekdayBars({ st }: { st: PeriodStats }) {
-  const sum = Array(7).fill(0);
-  const cnt = Array(7).fill(0);
-  for (const d of st.dataDays) {
-    const i = monIdx(d);
-    sum[i] += st.dayTotal.get(d) ?? 0;
-    cnt[i]++;
-  }
-  const avg = sum.map((s, i) => (cnt[i] ? s / cnt[i] : 0));
-  const max = Math.max(1, ...avg);
-  const top = avg.indexOf(Math.max(...avg));
+/** avg[i] = [trung bình phút, số ngày có dữ liệu], i = 0 là thứ hai. */
+export function WeekdayBars({ avg, slot }: { avg: Array<[number, number]>; slot?: number }) {
+  const vals = avg.map(([v]) => v);
+  const max = Math.max(1, ...vals);
+  const top = vals.indexOf(Math.max(...vals));
   return (
-    <div className="wdbars">
-      {avg.map((v, i) => (
+    <div className="wdbars" style={slot !== undefined ? { ['--wd' as string]: `var(--c${slot})` } : undefined}>
+      {avg.map(([v, n], i) => (
         <div key={i} className={`wd${i === top && v > 0 ? ' top' : ''}`}>
-          <span className="wd-v">{cnt[i] ? fmtShort(v) : '–'}</span>
+          <span className="wd-v">{n ? fmtShort(v) : '–'}</span>
           <span className="wd-track">
             <span style={{ height: `${(v / max) * 100}%` }} />
           </span>
@@ -332,7 +339,7 @@ export function WeekdayBars({ st }: { st: PeriodStats }) {
 export function AwakeWaffle({ minutes }: { minutes: number }) {
   const hours = minutes / 60;
   return (
-    <div className="waffle" role="img" aria-label={`${pct(hours / 16)} trong 16 giờ thức`}>
+    <div className="waffle" role="img" aria-label={tr(`${pct(hours / 16)} of 16 waking hours`, `${pct(hours / 16)} trong 16 giờ thức`, `${pct(hours / 16)} von 16 wachen Stunden`)}>
       {Array.from({ length: 16 }, (_, i) => {
         const f = Math.max(0, Math.min(1, hours - i));
         return (

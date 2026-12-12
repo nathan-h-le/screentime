@@ -5,4 +5,4 @@ export interface Row {
   minutes: number;
 }
 
-export type Range = '7' | '14' | '28' | 'all';
+export type Range = '7' | '28' | '90' | 'all';

@@ -3,6 +3,10 @@ import { ddmm, dayLabel, fmtMin, fmtShort } from '../lib/dates';
 import type { AppStat, Summary } from '../lib/stats';
 import { AppIcon } from './AppIcon';
 import { aliasOf, useAlias } from '../lib/alias';
+import type { Goal } from '../lib/goals';
+import { tr } from '../lib/i18n';
+
+const NODATA = (): string => tr('no data yet', 'chưa có dữ liệu', 'noch keine Daten');
 
 const W = 340;
 const L = 36;
@@ -49,7 +53,7 @@ export function DailyBars({ s }: { s: Summary }) {
     : [];
   return (
     <>
-      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label="Biểu đồ cột tổng thời gian theo ngày">
+      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label={tr('Total time per day', 'Tổng thời gian theo ngày', 'Gesamtzeit pro Tag')}>
         <Grid H={H} max={max} />
         {s.days.map((day, i) => {
           const v = s.totals.get(day) ?? 0;
@@ -81,12 +85,12 @@ export function DailyBars({ s }: { s: Summary }) {
         {d ? (
           <>
             <strong>
-              {dayLabel(d)}: {s.hasData.has(d) ? fmtMin(s.totals.get(d)!) : 'chưa có dữ liệu'}
+              {dayLabel(d)}: {s.hasData.has(d) ? fmtMin(s.totals.get(d)!) : NODATA()}
             </strong>
             {tops.length > 0 && <span className="soft"> · {tops.map(([a, m]) => `${aliasOf(a)} ${fmtMin(m)}`).join(' · ')}</span>}
           </>
         ) : (
-          <span className="soft">Chạm vào cột để xem chi tiết.</span>
+          <span className="soft">{tr('Tap a bar for details.', 'Chạm vào cột để xem chi tiết.', 'Tippe auf einen Balken für Details.')}</span>
         )}
       </div>
     </>
@@ -98,7 +102,7 @@ export function TopList({ top, limit = 10, onPick }: { top: AppStat[]; limit?: n
   const al = useAlias();
   const list = top.slice(0, limit);
   const max = list[0]?.avg || 1;
-  if (!list.length) return <p className="quiet">Chưa có dữ liệu trong khoảng này.</p>;
+  if (!list.length) return <p className="quiet">{tr('No data in this period yet.', 'Chưa có dữ liệu trong khoảng này.', 'Noch keine Daten in diesem Zeitraum.')}</p>;
   return (
     <ul className="toplist" id="topList">
       {list.map((t) => (
@@ -120,13 +124,13 @@ export function TopList({ top, limit = 10, onPick }: { top: AppStat[]; limit?: n
 }
 
 /** Đường xu hướng của một app. Ngày không có dữ liệu nào thì ngắt đường. */
-export function TrendLine({ s, app }: { s: Summary; app: string }) {
+export function TrendLine({ s, app, goal, slot }: { s: Summary; app: string; goal?: Goal; slot?: number }) {
   const [sel, setSel] = useState<number | null>(null);
   const H = 130;
   const n = s.days.length;
   const m = s.perApp.get(app) ?? new Map<string, number>();
   const pts = s.days.map((d, i) => ({ d, i, v: s.hasData.has(d) ? m.get(d) ?? 0 : null }));
-  const max = niceMax(Math.max(1, ...pts.map((p) => p.v ?? 0)));
+  const max = niceMax(Math.max(1, goal?.minutes ?? 0, ...pts.map((p) => p.v ?? 0)));
   const x = (i: number) => (n === 1 ? L + (W - L) / 2 : L + 6 + (i * (W - L - 12)) / (n - 1));
   const y = (v: number) => T + H - (H * v) / max;
   let path = '';
@@ -146,9 +150,22 @@ export function TrendLine({ s, app }: { s: Summary; app: string }) {
   const p = sel === null ? null : pts[sel];
   return (
     <>
-      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label={`Xu hướng thời gian dùng ${app}`}>
+      <svg className="chart" viewBox={`0 0 ${W} ${T + H + B}`} role="img" aria-label={tr(`Trend for ${app}`, `Xu hướng thời gian dùng ${app}`, `Verlauf für ${app}`)} style={slot !== undefined ? { color: `var(--c${slot})` } : undefined}>
         <Grid H={H} max={max} />
-        <path d={path} className="trend" />
+        {avg > 0 && (
+          <g className="avgline">
+            <line x1={L} x2={W} y1={y(avg)} y2={y(avg)} />
+          </g>
+        )}
+        {goal && (
+          <g className={`goalline ${goal.kind}`}>
+            <line x1={L} x2={W} y1={y(goal.minutes)} y2={y(goal.minutes)} />
+            <text x={L + 4} y={y(goal.minutes) - 4} className="chart-label">
+              {goal.kind === 'limit' ? tr('Limit', 'Giới hạn', 'Limit') : tr('Target', 'Tối thiểu', 'Mindestens')} {fmtShort(goal.minutes)}
+            </text>
+          </g>
+        )}
+        <path d={path} className={`trend${slot !== undefined ? ' tinted' : ''}`} />
         {pts.map((q) =>
           (n - 1 - q.i) % every === 0 ? (
             <text key={'l' + q.d} x={x(q.i)} y={T + H + 15} textAnchor="middle" className="chart-label">
@@ -159,17 +176,17 @@ export function TrendLine({ s, app }: { s: Summary; app: string }) {
         {n <= 31 && pts.map((q) => (q.v === null ? null : <circle key={'c' + q.d} className={`dot${sel === q.i ? ' on' : ''}`} cx={x(q.i)} cy={y(q.v)} r={sel === q.i ? 6 : n <= 14 ? 4.5 : 3.5} />))}
         {pts.map((q) => (
           <rect key={'h' + q.d} className="hit" x={x(q.i) - hw / 2} y={T} width={hw} height={H} onClick={() => setSel(sel === q.i ? null : q.i)}>
-            <title>{`${dayLabel(q.d)}: ${q.v === null ? 'chưa có dữ liệu' : fmtMin(q.v)}`}</title>
+            <title>{`${dayLabel(q.d)}: ${q.v === null ? NODATA() : fmtMin(q.v)}`}</title>
           </rect>
         ))}
       </svg>
       <div className="readout">
         {p ? (
           <strong>
-            {aliasOf(app)} · {dayLabel(p.d)}: {p.v === null ? 'chưa có dữ liệu' : fmtMin(p.v)}
+            {aliasOf(app)} · {dayLabel(p.d)}: {p.v === null ? NODATA() : fmtMin(p.v)}
           </strong>
         ) : (
-          <span className="soft">Trung bình {fmtMin(avg)}/ngày. Chạm vào biểu đồ để xem từng ngày.</span>
+          <span className="soft">{tr(`Average ${fmtMin(avg)} per day. Tap the chart to see each day.`, `Trung bình ${fmtMin(avg)}/ngày. Chạm vào biểu đồ để xem từng ngày.`, `Durchschnitt ${fmtMin(avg)} pro Tag. Tippe ins Diagramm für jeden Tag.`)}</span>
         )}
       </div>
     </>
