@@ -25,6 +25,14 @@ struct RootView: View {
             }
         }
         .tint(Palette.accent)
+        .onAppear {
+            // Chỉ dùng khi chụp màn hình tự động: -stStartTab apps|data
+            switch UserDefaults.standard.string(forKey: "stStartTab") {
+            case "apps": tab = .apps
+            case "data": tab = .data
+            default: break
+            }
+        }
         .sheet(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
             OnboardingView(onSetup: {
                 onboarded = true
