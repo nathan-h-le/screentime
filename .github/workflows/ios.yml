@@ -1,0 +1,36 @@
+name: iOS build
+
+# Kiểm tra app iOS biên dịch được (không ký, không cần tài khoản Apple).
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Test phần lõi
+        working-directory: ios
+        run: |
+          swiftc -swift-version 5 $(ls ScreenTime/Core/*.swift | grep -v Store.swift) CoreTests/main.swift -o /tmp/core-tests
+          /tmp/core-tests
+      - name: Kiểm tra bản dịch
+        run: python3 ios/tools/l10n.py
+      - name: Build cho Simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project ScreenTime.xcodeproj -scheme ScreenTime \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -80
+          exit ${PIPESTATUS[0]}

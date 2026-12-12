@@ -53,6 +53,10 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 | `src/components/Charts.tsx` | `DailyBars`, `TopList`, `TrendLine` (SVG vẽ tay, dùng ở tab Ứng dụng) |
 | `src/screens/` | `Overview` (Tổng quan: Ngày/Tuần/Tháng, chọn ngày bằng ô lịch, mặc định ngày có dữ liệu mới nhất), `Apps` (Ứng dụng), `Data` (Dữ liệu), `Auth` |
 
+## Bản iOS (thư mục `ios/`, từ 2026-12-12)
+
+App SwiftUI riêng, không dùng chung mã với bản web. Xem `ios/README.md`. Tóm tắt quyết định: iOS 26, SwiftData trên máy, không đăng nhập, không Firebase; action App Intents "Save to ScreenTime" nhận thẳng kết quả tác vụ Screen Time của Phím tắt; giao diện tiếng Anh (gốc), Việt, Đức; test bằng tài khoản Apple miễn phí (ký lại mỗi 7 ngày), sau đó mới lên App Store.
+
 ## Lệnh
 
 ```bash

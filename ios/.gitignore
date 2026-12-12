@@ -1,0 +1,5 @@
+__pycache__/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
