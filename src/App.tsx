@@ -67,7 +67,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <main className="screen" key={tab}>
+      <main className="screen" key={tab} data-tab={tab}>
         {tab === 'overview' && <Overview goTo={setTab} />}
         {tab === 'apps' && <Apps s={s} />}
         {tab === 'goals' && <Goals />}
