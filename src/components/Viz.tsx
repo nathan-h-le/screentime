@@ -334,20 +334,3 @@ export function WeekdayBars({ avg, slot }: { avg: Array<[number, number]>; slot?
     </div>
   );
 }
-
-/* ---------- 16 ô = 16 giờ thức ---------- */
-export function AwakeWaffle({ minutes }: { minutes: number }) {
-  const hours = minutes / 60;
-  return (
-    <div className="waffle" role="img" aria-label={tr(`${pct(hours / 16)} of 16 waking hours`, `${pct(hours / 16)} trong 16 giờ thức`, `${pct(hours / 16)} von 16 wachen Stunden`)}>
-      {Array.from({ length: 16 }, (_, i) => {
-        const f = Math.max(0, Math.min(1, hours - i));
-        return (
-          <span key={i} className="wf">
-            <span style={{ width: `${f * 100}%` }} />
-          </span>
-        );
-      })}
-    </div>
-  );
-}

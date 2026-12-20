@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { AppIcon } from '../components/AppIcon';
 import { SampleBanner } from '../components/SampleBanner';
-import { AwakeWaffle, Donut, MonthHeat, ShareList, StackBars, WeekdayBars } from '../components/Viz';
+import { Donut, MonthHeat, ShareList, StackBars, WeekdayBars } from '../components/Viz';
 import { addDays, fmtMin, fmtShort, today } from '../lib/dates';
 import { indexRows, weekdayAverages } from '../lib/dataset';
 import { num, tr } from '../lib/i18n';
 import { makeInsights } from '../lib/insights';
 import { Ring } from './Goals';
-import { colorMap, pct, pctChange, shift, slicesOf, spanLabel, spanOf, statsOf, type Period, type PeriodStats } from '../lib/period';
+import { colorMap, pct, pctChange, shift, slicesOf, spanLabel, spanOf, statsOf, type Period } from '../lib/period';
 import { useStore } from '../lib/store';
 import { aliasOf } from '../lib/alias';
 
@@ -27,30 +27,6 @@ function Change({ now, prev, what }: { now: number; prev: number | null; what: s
     <span className={`delta ${c === 0 ? 'flat' : up ? 'up' : 'down'}`}>
       {c === 0 ? '=' : up ? '↗' : '↘'} {up ? '+' : c < 0 ? '−' : ''}{Math.abs(c)}% <span className="soft">{what}</span>
     </span>
-  );
-}
-
-/** So sánh vui: thời gian này bằng bao nhiêu việc khác. Số liệu quy đổi là ước lượng. */
-function Equivalents({ minutes }: { minutes: number }) {
-  const f1 = (v: number) => v.toLocaleString(tr('en-US', 'vi-VN', 'de-DE'), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const items: Array<[string, string, string]> = [
-    ['🎬', f1(minutes / 120), tr('2-hour movies', 'bộ phim 2 giờ', 'Filme à 2 Std.')],
-    ['📖', String(Math.round(minutes / 2)), tr('book pages', 'trang sách', 'Buchseiten')],
-    ['🚶', f1(minutes / 12), tr('km walked', 'km đi bộ', 'km zu Fuß')],
-    ['🏋️', f1(minutes / 45), tr('45-min workouts', 'buổi tập 45 phút', 'Workouts à 45 Min.')],
-  ];
-  return (
-    <div className="equiv">
-      {items.map(([e, v, l]) => (
-        <div key={l} className="eq">
-          <span className="eq-e" aria-hidden="true">
-            {e}
-          </span>
-          <span className="eq-v">{v}</span>
-          <span className="eq-l">{l}</span>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -216,32 +192,37 @@ export function Overview({ goTo }: { goTo: (t: 'apps' | 'data') => void }) {
             )}
           </section>
 
-          {period === 'day' && <DayView st={st} />}
-
-          {period === 'week' && (
+          {/* Thứ tự thẻ theo OverviewScreen.swift của bản iOS:
+              Ngày: vòng theo app → nhận xét → danh sách app
+              Tuần/Tháng: cột theo ngày → (Tháng: lịch) → nhịp tuần → nhận xét → danh sách app */}
+          {period === 'day' && (
             <section className="card">
-              <h2 className="card-title">{tr('By day', 'Từng ngày trong tuần', 'Nach Tag')}</h2>
+              <h2 className="card-title">{tr('Share by app', 'Tỉ lệ theo app', 'Anteil pro App')}</h2>
+              <Donut slices={slices} total={st.total} centerSub={tr('whole day', 'cả ngày', 'ganzer Tag')} />
+            </section>
+          )}
+
+          {period !== 'day' && (
+            <section className="card">
+              <h2 className="card-title">{tr('By day', 'Theo ngày', 'Nach Tag')}</h2>
               <StackBars st={st} colors={colors} onOpenDay={openDay} avgLine={st.avg} goalLine={dailyGoal || undefined} />
             </section>
           )}
 
           {period === 'month' && (
-            <>
-              <section className="card">
-                <h2 className="card-title">{tr('Month calendar', 'Lịch tháng', 'Monatskalender')}</h2>
-                <MonthHeat st={st} onOpenDay={openDay} latest={latest} />
-              </section>
-              <section className="card">
-                <h2 className="card-title">{tr('Each day, by app', 'Từng ngày, chia theo app', 'Jeder Tag, nach App')}</h2>
-                <StackBars st={st} colors={colors} onOpenDay={openDay} avgLine={st.avg} goalLine={dailyGoal || undefined} />
-              </section>
-              <section className="card">
-                <h2 className="card-title">
-                  {tr('Weekly rhythm', 'Nhịp tuần', 'Wochenrhythmus')} <span className="soft small">{tr('(average)', '(trung bình)', '(Durchschnitt)')}</span>
-                </h2>
-                <WeekdayBars avg={weekdayAverages(ix, st.span.days)} />
-              </section>
-            </>
+            <section className="card">
+              <h2 className="card-title">{tr('Month calendar', 'Lịch tháng', 'Monatskalender')}</h2>
+              <MonthHeat st={st} onOpenDay={openDay} latest={latest} />
+            </section>
+          )}
+
+          {period !== 'day' && (
+            <section className="card">
+              <h2 className="card-title">
+                {tr('Weekly rhythm', 'Nhịp tuần', 'Wochenrhythmus')} <span className="soft small">{tr('(average)', '(trung bình)', '(Durchschnitt)')}</span>
+              </h2>
+              <WeekdayBars avg={weekdayAverages(ix, st.span.days)} />
+            </section>
           )}
 
           {insights.length > 0 && (
@@ -259,15 +240,6 @@ export function Overview({ goTo }: { goTo: (t: 'apps' | 'data') => void }) {
           )}
 
           <section className="card">
-            <h2 className="card-title">{tr('Share by app', 'Tỉ lệ theo app', 'Anteil pro App')}</h2>
-            <Donut
-              slices={slices}
-              total={st.total}
-              centerSub={period === 'day' ? tr('whole day', 'cả ngày', 'ganzer Tag') : period === 'week' ? tr('whole week', 'cả tuần', 'ganze Woche') : tr('whole month', 'cả tháng', 'ganzer Monat')}
-            />
-          </section>
-
-          <section className="card">
             <h2 className="card-title">
               {tr('Apps and websites', 'Từng app', 'Apps und Websites')} <span className="soft small">{tr('(time · % of total)', '(giờ dùng · % tổng)', '(Zeit · % gesamt)')}</span>
             </h2>
@@ -279,21 +251,5 @@ export function Overview({ goTo }: { goTo: (t: 'apps' | 'data') => void }) {
         </>
       )}
     </>
-  );
-}
-
-function DayView({ st }: { st: PeriodStats }) {
-  const awake = st.total / (16 * 60);
-  return (
-    <section className="card">
-      <h2 className="card-title">{tr('Your day', 'Một ngày của bạn', 'Dein Tag')}</h2>
-      <p className="awake-line">
-        <b>{pct(awake)}</b> {tr('of 16 waking hours went to your phone', 'trong 16 giờ thức dành cho điện thoại', 'von 16 wachen Stunden am Handy')}
-      </p>
-      <AwakeWaffle minutes={st.total} />
-      <p className="hint">{tr('Each box is one waking hour. The filled part is phone time.', 'Mỗi ô là 1 giờ thức. Phần tô màu là thời gian dùng điện thoại.', 'Jedes Feld ist eine wache Stunde. Gefüllt ist die Handyzeit.')}</p>
-      <h3 className="mini-title">{tr('Same time as…', 'Bằng với thời gian để…', 'So viel Zeit wie…')}</h3>
-      <Equivalents minutes={st.total} />
-    </section>
   );
 }
