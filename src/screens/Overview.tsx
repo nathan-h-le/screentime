@@ -25,7 +25,7 @@ function Change({ now, prev, what }: { now: number; prev: number | null; what: s
   const up = c > 0;
   return (
     <span className={`delta ${c === 0 ? 'flat' : up ? 'up' : 'down'}`}>
-      {c === 0 ? '＝' : up ? '▲' : '▼'} {Math.abs(c)}% {what}
+      {c === 0 ? '=' : up ? '↗' : '↘'} {up ? '+' : c < 0 ? '−' : ''}{Math.abs(c)}% <span className="soft">{what}</span>
     </span>
   );
 }
@@ -102,7 +102,7 @@ export function Overview({ goTo }: { goTo: (t: 'apps' | 'data') => void }) {
   return (
     <>
       <header className="top">
-        <h1 className="wordmark">ScreenTime</h1>
+        <h1 className="page-title">{tr('Overview', 'Tổng quan', 'Übersicht')}</h1>
         <span className="top-date" id="dataInfo">
           {isSample ? tr('sample data', 'dữ liệu mẫu', 'Beispieldaten') : tr(`${num(nd)} days · ${num(na)} apps`, `${num(nd)} ngày · ${num(na)} app`, `${num(nd)} Tage · ${num(na)} Apps`)}
         </span>

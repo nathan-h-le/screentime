@@ -1,0 +1,339 @@
+/* Lớp giao diện theo bản iOS (repo screentime-ios, Design/Theme.swift), 2026-12-20.
+   Nạp sau styles.css và chỉ ghi đè: xoá import trong main.tsx là quay về giao diện Point Habit cũ.
+   Màu lấy đúng mã hex trong Palette của bản iOS. */
+:root {
+  --display: ui-rounded, 'SF Pro Rounded', -apple-system, 'Be Vietnam Pro', system-ui, sans-serif;
+  --body: -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Be Vietnam Pro', system-ui, sans-serif;
+  --r-lg: 24px;
+  --r-md: 16px;
+
+  /* Palette.bgTop / bgBottom / glow / card / cardInner / good / warn (sáng) */
+  --bg1: #eef4ff;
+  --bg2: #f8f9fc;
+  --glow: #c9dbff;
+  --ink: #000;
+  --ink-soft: rgb(60 60 67 / 0.6); /* secondaryLabel của iOS */
+  --card: #fff;
+  --card-solid: #fff;
+  --line: rgb(60 60 67 / 0.18);
+  --accent: #257de0;
+  --accent-ink: #fff;
+  --bar: #257de0;
+  --soft: #f2f5fa;
+  --seg-bg: rgb(118 118 128 / 0.12); /* nền segmented control của iOS */
+  --warn-bg: rgb(37 125 224 / 0.12);
+  --warn-ink: #000;
+  --good: #0f8a3c;
+  --ok: #0f8a3c;
+  --over: #c2410c;
+  --danger: #ff3b30;
+  --shadow: 0 4px 12px rgb(0 0 0 / 0.05);
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-line: rgb(255 255 255 / 0.9);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1: #0f1524;
+    --bg2: #07090f;
+    --glow: #1d2f5c;
+    --ink: #fff;
+    --ink-soft: rgb(235 235 245 / 0.6);
+    --card: #171c28;
+    --card-solid: #171c28;
+    --line: rgb(84 84 88 / 0.6);
+    --accent: #338ced;
+    --accent-ink: #fff;
+    --bar: #338ced;
+    --soft: #212737;
+    --seg-bg: rgb(118 118 128 / 0.24);
+    --warn-bg: rgb(51 140 237 / 0.16);
+    --warn-ink: #fff;
+    --good: #34c46a;
+    --ok: #34c46a;
+    --over: #f2994a;
+    --danger: #ff453a;
+    --shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+    --glass: rgb(30 34 46 / 0.7);
+    --glass-line: rgb(255 255 255 / 0.12);
+  }
+}
+
+/* AppBackground: chuyển dọc bgTop → bgBottom, quầng sáng ở góc trên bên phải */
+html {
+  background: var(--bg2);
+}
+body {
+  font: 400 17px/1.35 var(--body);
+  letter-spacing: -0.01em;
+  background:
+    radial-gradient(420px 420px at 100% 0%, var(--glow), transparent 100%),
+    linear-gradient(180deg, var(--bg1), var(--bg2)) fixed;
+}
+
+/* Tiêu đề lớn kiểu navigationTitle(.large) */
+.app {
+  padding-top: calc(env(safe-area-inset-top) + 44px);
+}
+.top {
+  padding: 0 4px 2px;
+}
+.wordmark,
+.page-title {
+  font: 700 34px/1.1 var(--body);
+  letter-spacing: 0.01em;
+}
+.top-date {
+  font-size: 15px;
+}
+
+/* Card: nền đặc, bo 24, bóng rất nhẹ, không kính mờ */
+.card,
+.tile,
+.app-row {
+  background: var(--card);
+  box-shadow: var(--shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.card {
+  border-radius: 24px;
+  padding: 16px;
+}
+.card-title {
+  font: 700 17px/1.25 var(--display);
+  margin-bottom: 2px;
+}
+.card-title + .hint,
+.card-title + .soft {
+  margin: 0 0 12px;
+}
+.app-row {
+  border-radius: 24px;
+  padding: 14px 16px;
+}
+.app-row .app-icon,
+.app-icon {
+  border-radius: 22.37%; /* bo góc icon iOS */
+}
+
+/* SampleBanner: nền xanh nhạt, icon sparkles */
+.banner {
+  display: block;
+  position: relative;
+  padding: 12px 12px 12px 42px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--sparkles) center / contain no-repeat;
+  mask: var(--sparkles) center / contain no-repeat;
+}
+:root {
+  --sparkles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8zM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9zM18 1l.7 1.3L20 3l-1.3.7L18 5l-.7-1.3L16 3l1.3-.7z'/%3E%3C/svg%3E");
+}
+.banner strong {
+  font-weight: 400;
+}
+.banner .link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Segmented control kiểu .pickerStyle(.segmented) */
+.seg {
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--seg-bg);
+}
+.seg button {
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.seg button.on {
+  background: var(--card-solid);
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+}
+
+/* Nút điều hướng kỳ: kính mờ (Liquid Glass) */
+.pn-btn,
+.pn-label {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.08);
+}
+.pn-btn {
+  color: var(--ink);
+}
+.pn-label {
+  font-size: 17px;
+}
+
+/* Nút và ô nhập */
+.btn {
+  min-height: 50px;
+  border-radius: 999px;
+  font: 600 17px/1 var(--body);
+  background: var(--seg-bg);
+  color: var(--accent);
+}
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.field {
+  border-radius: 12px;
+  background: var(--seg-bg);
+  border: 0;
+  font-size: 17px;
+}
+.field:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.field.search {
+  min-height: 44px;
+  border-radius: 999px;
+  padding-left: 40px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 14px center / 18px no-repeat,
+    var(--seg-bg);
+}
+.link {
+  color: var(--accent);
+  text-decoration: none;
+}
+.chip {
+  background: var(--soft);
+}
+
+/* DeltaChip: dùng ít hơn là tốt → giảm màu xanh */
+.delta {
+  font-size: 13px;
+}
+
+/* Tab bar nổi kiểu Liquid Glass iOS 26: viên thuốc kính mờ, mục đang chọn có nền viên thuốc */
+.tabbar {
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  width: min(360px, calc(100vw - 48px));
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+}
+.tabbar button {
+  gap: 1px;
+  padding: 7px 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.tabbar button.on {
+  background: var(--seg-bg);
+  color: var(--accent);
+}
+.tabbar svg {
+  width: 26px;
+  height: 26px;
+}
+
+.toast {
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  font-family: var(--body);
+}
+
+/* Thẻ tổng chính ở Tổng quan: như Card của bản iOS (nền trắng, nhãn xám, số lớn màu chữ) */
+.hero {
+  margin-top: 4px;
+  padding: 16px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  gap: 6px;
+}
+.hero::after {
+  display: none;
+}
+.hero-label {
+  font-size: 15px;
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.hero-value {
+  font: 700 40px/1.1 var(--display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* DeltaChip: tăng = màu cảnh báo, giảm = màu tốt (dùng ít hơn là tốt), nền cardInner */
+.delta {
+  padding: 5px 10px;
+  font-weight: 600;
+  background: var(--soft);
+  color: var(--ink-soft);
+}
+.delta.up {
+  color: var(--over);
+}
+.delta.down {
+  color: var(--ok);
+}
+.hero-stats {
+  margin-top: 6px;
+}
+.hero-stats b {
+  font: 700 22px/1.15 var(--display);
+}
+.hero-stats span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.hero-top {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-size: 15px;
+}
+/* .hero.has-ring chừa 104px bên phải cho vòng; dòng "Dùng nhiều nhất" nằm dưới vòng nên được dùng lại phần đó */
+.hero.has-ring .hero-top {
+  margin-right: -88px;
+}
+/* Vòng mục tiêu ngày: nền sáng nên dùng màu như GoalsScreen của iOS */
+.hero-ring {
+  top: 16px;
+}
+.hero-ring .ring-track {
+  stroke: var(--soft);
+}
+.hero-ring .ring.under .ring-val {
+  stroke: var(--ok);
+}
+.hero-ring .ring.over .ring-val {
+  stroke: var(--over);
+}
+.hero-ring .ring-sub {
+  color: var(--ink-soft);
+  opacity: 1;
+}

@@ -57,11 +57,12 @@ export default function App() {
   if (!loaded || !authReady) return <div className="splash" />;
   if (needAuth) return <Auth />;
 
+  // Icon tô đặc theo SF Symbols của bản iOS: chart.pie.fill, square.stack.3d.up.fill, target, tray.full.fill
   const tabs: Array<[Tab, string, string]> = [
-    ['overview', tr('Overview', 'Tổng quan', 'Übersicht'), 'M5 20v-7m7 7V5m7 15v-10'],
-    ['apps', tr('Apps', 'Ứng dụng', 'Apps'), 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
-    ['goals', tr('Goals', 'Mục tiêu', 'Ziele'), 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9m0 3.5a1 1 0 1 0 0 2 1 1 0 1 0 0-2'],
-    ['data', tr('Data', 'Dữ liệu', 'Daten'), 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14'],
+    ['overview', tr('Overview', 'Tổng quan', 'Übersicht'), 'M11 3.05A9 9 0 1 0 20.95 13H11zM13 1.05V11h9.95A10 10 0 0 0 13 1.05'],
+    ['apps', tr('Apps', 'Ứng dụng', 'Apps'), 'M12 2 2 7l10 5 10-5zM4.2 10.9 2 12l10 5 10-5-2.2-1.1L12 14.8zm0 5L2 17l10 5 10-5-2.2-1.1L12 19.8z'],
+    ['goals', tr('Goals', 'Mục tiêu', 'Ziele'), 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6'],
+    ['data', tr('Data', 'Dữ liệu', 'Daten'), 'M6.5 3h11l3.5 8v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7zm.9 2-2.6 6H9a3 3 0 0 0 6 0h4.2l-2.6-6z'],
   ];
 
   return (
@@ -75,8 +76,8 @@ export default function App() {
       <nav className="tabbar">
         {tabs.map(([id, label, d]) => (
           <button key={id} data-tab={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d={d} />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={d} fillRule="evenodd" />
             </svg>
             <span>{label}</span>
           </button>

@@ -11,6 +11,7 @@ import '@fontsource/be-vietnam-pro/latin-600.css';
 import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 import '@fontsource/be-vietnam-pro/vietnamese-600.css';
 import './styles.css';
+import './ios.css';
 import App from './App';
 import { decodeBase64Payload, parseCSV, toCSV } from './lib/csv';
 import { localAll } from './lib/local';

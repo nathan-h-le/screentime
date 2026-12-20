@@ -22,6 +22,7 @@ Chưa kiểm chứng (tính đến 2026-12-11): action đó có cho đọc tên 
 - Vite 8 + React 19 + TypeScript 7, CSS thuần (`src/styles.css`), không thư viện UI/router/chart.
 - `vite-plugin-pwa` (autoUpdate). `base` = `/screentime/` cho GitHub Pages; đặt biến `BASE=/` nếu host ở tên miền riêng.
 - Font `@fontsource`: Baloo 2 (tiêu đề, số), Be Vietnam Pro (chữ). Màu oklch pastel, `--hue` cố định 255 (xanh dương).
+- **Giao diện theo bản iOS (2026-12-20):** `src/ios.css` nạp sau `styles.css` và chỉ ghi đè: màu lấy từ `Palette` trong `Theme.swift` của bản iOS, font hệ thống (SF Pro, số dùng `ui-rounded`), thẻ nền đặc bo 24, segmented control và tab bar kính mờ kiểu Liquid Glass, tiêu đề lớn ở mọi tab, thẻ tổng nền trắng như iOS. Baloo 2 / Be Vietnam Pro chỉ còn là font dự phòng. Bỏ dòng `import './ios.css'` trong `main.tsx` là về giao diện cũ.
 - Firebase JS SDK 13 (Auth Email/Password + Firestore), tùy chọn.
 
 ## Lưu dữ liệu
